@@ -20,6 +20,21 @@ ruff format .         # auto-format
 pytest                # all tests must pass
 ```
 
+## Building the apps
+
+The downloadable apps are built by `.github/workflows/release.yml` when a
+version tag (`v1.2.3`) is pushed. You can start the same workflow from the
+**Actions** tab with *Run workflow*. That builds and tests everything without
+publishing, so use it to check packaging changes. The README describes how to
+build the desktop apps and the Android bundle locally.
+
+The apps pin their own package versions. If you change a Python dependency,
+update it in `requirements.txt`, in `REQUIREMENTS` in `scripts/build_web.py`
+and in `desktop/package.json`. When upgrading stlite, keep
+`@stlite/desktop` (in `desktop/package.json`) and `@stlite/browser` (in
+`mobile/package.json`) on the same Streamlit version.
+`scripts/build_mobile.py` stops with an error if they differ.
+
 ## Guidelines
 
 - Keep the layers separate: SQL only in `database.py`, business rules in

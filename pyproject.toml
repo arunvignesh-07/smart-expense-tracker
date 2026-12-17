@@ -1,7 +1,7 @@
 [project]
 name = "smart-expense-tracker"
 version = "1.2.0"
-description = "A responsive personal finance tracker built with Streamlit, SQLite, Pandas and Plotly."
+description = "An offline personal finance tracker for Windows, macOS, Linux, Android and the web, built with Streamlit, SQLite, Pandas and Plotly."
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]

@@ -19,6 +19,8 @@ What you expected to happen.
 If applicable. Please don't include real financial data.
 
 **Environment**
-- OS:
-- Browser / device:
-- Python version:
+- App version (Settings or the file name, e.g. 1.2.0):
+- How you run it: Windows / macOS / Linux / Android app, web app, or local server
+- OS and device:
+- Browser (web app only):
+- Python version (local server only):

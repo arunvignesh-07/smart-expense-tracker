@@ -9,10 +9,11 @@
 [![Latest release](https://img.shields.io/github/v/release/arunvignesh-07/smart-expense-tracker?label=download)](https://github.com/arunvignesh-07/smart-expense-tracker/releases/latest)
 [![Deploy web app](https://github.com/arunvignesh-07/smart-expense-tracker/actions/workflows/pages.yml/badge.svg)](https://github.com/arunvignesh-07/smart-expense-tracker/actions/workflows/pages.yml)
 
-A responsive personal-finance web app for recording, managing, analysing and
-visualising your expenses. It is built with **Python**, **Streamlit**,
-**SQLite**, **Pandas** and **Plotly**. It works on desktops, laptops, tablets
-and phones, and has light and dark themes.
+A personal-finance app for recording, managing, analysing and visualising
+your expenses. It is built with **Python**, **Streamlit**, **SQLite**,
+**Pandas** and **Plotly**. Download it for **Windows, macOS, Linux or
+Android**, or use it in the browser on any device (including iPhone). It works
+**fully offline**, keeps your data on your device, and has light and dark themes.
 
 ## ⬇️ Download
 
@@ -340,6 +341,23 @@ for guidelines and [CHANGELOG.md](CHANGELOG.md) for release notes.
 - `*.db` files and exported CSVs are listed in `.gitignore`, so they are never
   committed to Git.
 
+## 📏 How much data can it hold?
+
+There is no fixed limit on the number of expenses. Each one takes about
+190 bytes, so 10 expenses a day for 10 years (about 36,500) is a 7 MB file.
+The app recalculates from all your data on every click, so it slows down as
+the data grows. Measured with the local server version:
+
+| Expenses | Database size | Time per click |
+|---|---|---|
+| 36,560 | 6.8 MB | 1.2 s |
+| 328,571 | 62 MB | 9 s |
+| 1,095,024 | 208 MB | 28 s |
+
+The downloaded apps run Python as WebAssembly, so expect them to be about
+2× slower. Personal use stays fast. The app becomes sluggish above
+roughly 100,000 expenses.
+
 ## 🔮 Future improvements
 
 - Optional encrypted sync between devices
@@ -349,7 +367,9 @@ for guidelines and [CHANGELOG.md](CHANGELOG.md) for release notes.
 - Receipt photo upload
 - Multi-currency support with exchange rates
 - Native PDF export
-- Faster first launch by self-hosting and preloading the Python runtime
+- Faster first launch of the web app by self-hosting the Python runtime
+- Faster analytics on very large datasets (calculating totals inside SQLite)
+- Signed builds and app-store distribution (Microsoft Store, Mac App Store, Google Play, iOS App Store)
 
 ## 📄 License
 
