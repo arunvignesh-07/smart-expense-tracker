@@ -53,7 +53,16 @@
       import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@__STLITE_VERSION__/build/stlite.js";
 
       const config = __MOUNT_CONFIG__;
+
+      // Deep links (e.g. /reports, or refreshing while on a page) are served
+      // the 404.html copy of this file. stlite treats the URL at mount time as
+      // the app's home, so mount from the real home URL, then restore the
+      // requested page so Streamlit opens it.
+      const requested = location.href;
+      const home = new URL(".", requested).href;
+      if (requested !== home) history.replaceState(null, "", home);
       mount(config, document.getElementById("root"));
+      if (requested !== home) history.replaceState(null, "", requested);
 
       // Hide the splash screen once the Streamlit app has drawn its first page.
       const splash = document.getElementById("splash");
