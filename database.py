@@ -93,8 +93,7 @@ class Database:
             conn.executescript(SCHEMA)
             timestamp = _now()
             conn.executemany(
-                "INSERT OR IGNORE INTO categories (name, is_default, created_at) "
-                "VALUES (?, 1, ?)",
+                "INSERT OR IGNORE INTO categories (name, is_default, created_at) VALUES (?, 1, ?)",
                 [(name, timestamp) for name in DEFAULT_CATEGORIES],
             )
 
@@ -164,9 +163,7 @@ class Database:
     def get_expense(self, expense_id: int) -> dict[str, Any] | None:
         """Return one expense as a dict, or ``None`` if it doesn't exist."""
         with self.connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM expenses WHERE id = ?", (expense_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM expenses WHERE id = ?", (expense_id,)).fetchone()
         return dict(row) if row else None
 
     def get_all_expenses(self) -> list[dict[str, Any]]:
@@ -215,10 +212,7 @@ class Database:
 
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         direction = "DESC" if descending else "ASC"
-        query = (
-            f"SELECT * FROM expenses {where} "
-            f"ORDER BY {sort_by} {direction}, id {direction}"
-        )
+        query = f"SELECT * FROM expenses {where} ORDER BY {sort_by} {direction}, id {direction}"
         with self.connect() as conn:
             rows = conn.execute(query, params).fetchall()
         return [dict(row) for row in rows]
@@ -258,9 +252,7 @@ class Database:
     def delete_expense(self, expense_id: int) -> bool:
         """Delete an expense. Returns ``True`` if a row was removed."""
         with self.connect() as conn:
-            cursor = conn.execute(
-                "DELETE FROM expenses WHERE id = ?", (expense_id,)
-            )
+            cursor = conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
             return cursor.rowcount > 0
 
     def delete_all_expenses(self) -> int:
@@ -288,17 +280,14 @@ class Database:
 
     def category_exists(self, name: str) -> bool:
         with self.connect() as conn:
-            row = conn.execute(
-                "SELECT 1 FROM categories WHERE name = ?", (name,)
-            ).fetchone()
+            row = conn.execute("SELECT 1 FROM categories WHERE name = ?", (name,)).fetchone()
         return row is not None
 
     def add_category(self, name: str) -> int:
         """Insert a custom category and return its ID."""
         with self.connect() as conn:
             cursor = conn.execute(
-                "INSERT INTO categories (name, is_default, created_at) "
-                "VALUES (?, 0, ?)",
+                "INSERT INTO categories (name, is_default, created_at) VALUES (?, 0, ?)",
                 (name, _now()),
             )
             return int(cursor.lastrowid)

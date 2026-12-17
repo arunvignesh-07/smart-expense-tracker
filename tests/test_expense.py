@@ -87,8 +87,12 @@ def test_all_errors_reported_together(manager, valid_fields) -> None:
 
 def test_text_is_cleaned_and_category_case_normalised(manager, valid_fields) -> None:
     expense_id = manager.add_expense(
-        **{**valid_fields, "description": "  Lunch   at  cafe ", "category": "food",
-           "expense_date": "2026-03-01"}
+        **{
+            **valid_fields,
+            "description": "  Lunch   at  cafe ",
+            "category": "food",
+            "expense_date": "2026-03-01",
+        }
     )
     stored = manager.get_expense(expense_id)
     assert stored["description"] == "Lunch at cafe"
@@ -104,9 +108,7 @@ def test_filtering_through_manager(manager, valid_fields) -> None:
 
 def test_invalid_date_range_rejected(manager) -> None:
     with pytest.raises(ValidationError, match="Start date"):
-        manager.list_expenses(
-            ExpenseFilter(start_date=date(2026, 2, 1), end_date=date(2026, 1, 1))
-        )
+        manager.list_expenses(ExpenseFilter(start_date=date(2026, 2, 1), end_date=date(2026, 1, 1)))
 
 
 def test_custom_category_lifecycle(manager, valid_fields) -> None:

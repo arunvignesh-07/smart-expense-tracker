@@ -32,7 +32,7 @@ def _categories_card(manager) -> None:
         chips = "".join(
             f'<span class="set-chip" style="margin-bottom:.4rem;'
             f'{"" if c["is_default"] else "background:rgba(240,112,48,.16)"}">'
-            f'{escape(c["name"])}</span>'
+            f"{escape(c['name'])}</span>"
             for c in categories
         )
         st.html(f"<div>{chips}</div>")
@@ -67,8 +67,12 @@ def _data_card(manager) -> None:
         section("Your data", f"{count:,} expenses stored locally in SQLite")
         st.caption(f"Database file: `{get_db_path()}`")
 
-        if st.button("Load sample data", icon=":material/dataset:", width="stretch",
-                     help="Adds ~6 months of fake expenses so you can explore the app."):
+        if st.button(
+            "Load sample data",
+            icon=":material/dataset:",
+            width="stretch",
+            help="Adds ~6 months of fake expenses so you can explore the app.",
+        ):
             rows = generate_sample_expenses()
             added = manager.db.add_expenses_bulk(rows)
             flash(f"Added {added} sample expenses")
@@ -77,8 +81,12 @@ def _data_card(manager) -> None:
         with st.expander("Danger zone", icon=":material/warning:"):
             st.write("Permanently delete **all** expenses. Categories are kept.")
             confirm = st.text_input("Type DELETE to confirm", key="confirm_delete_all")
-            if st.button("Delete all expenses", type="primary", width="stretch",
-                         disabled=confirm.strip() != "DELETE" or count == 0):
+            if st.button(
+                "Delete all expenses",
+                type="primary",
+                width="stretch",
+                disabled=confirm.strip() != "DELETE" or count == 0,
+            ):
                 removed = manager.delete_all_expenses()
                 st.session_state.pop("confirm_delete_all", None)
                 flash(f"Deleted {removed} expenses", icon="🗑️")

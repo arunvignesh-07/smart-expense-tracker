@@ -37,12 +37,12 @@ def render() -> None:
         start, end = date_range_picker("analytics", default="Last 90 days")
     with c2:
         chosen = st.multiselect(
-            "Categories", manager.get_category_names(), placeholder="All categories",
+            "Categories",
+            manager.get_category_names(),
+            placeholder="All categories",
             key="analytics_categories",
         )
-    df = manager.list_expenses(
-        ExpenseFilter(start_date=start, end_date=end, categories=chosen)
-    )
+    df = manager.list_expenses(ExpenseFilter(start_date=start, end_date=end, categories=chosen))
     if df.empty:
         st.info("No expenses in this period.", icon=":material/info:")
         return
@@ -53,8 +53,11 @@ def render() -> None:
             Kpi("Spent in period", money(df["amount"].sum()), f"{len(df):,} transactions"),
             Kpi("Avg. per transaction", money(df["amount"].mean(), 2)),
             Kpi("Avg. daily spend", money(analytics.average_daily_spending(df), 2)),
-            Kpi("Largest category", str(breakdown.iloc[0]["category"]),
-                f"{breakdown.iloc[0]['share_pct']:.0f}% of spending"),
+            Kpi(
+                "Largest category",
+                str(breakdown.iloc[0]["category"]),
+                f"{breakdown.iloc[0]['share_pct']:.0f}% of spending",
+            ),
         ]
     )
 
@@ -84,8 +87,10 @@ def render() -> None:
                 },
             )
         section("By payment method")
-        plot(charts.horizontal_bars(analytics.payment_method_breakdown(df), "payment_method"),
-             key="an_pay")
+        plot(
+            charts.horizontal_bars(analytics.payment_method_breakdown(df), "payment_method"),
+            key="an_pay",
+        )
 
     with tabs[1]:
         section("Monthly spending trend", "Uses all data for the selected categories")
@@ -131,15 +136,26 @@ def _month_comparison(df) -> None:
         [
             Kpi(a, money(total_a)),
             Kpi(b, money(total_b)),
-            Kpi("Difference", ("+" if total_b >= total_a else "−") + money(abs(total_b - total_a)),
-                f"{change:+.1f}%" if change is not None else ""),
+            Kpi(
+                "Difference",
+                ("+" if total_b >= total_a else "−") + money(abs(total_b - total_a)),
+                f"{change:+.1f}%" if change is not None else "",
+            ),
         ]
     )
     plot(charts.month_comparison_bars(table, str(month_a), str(month_b)), key="an_cmp")
     st.dataframe(
-        table.rename(columns={str(month_a): a, str(month_b): b, "difference": "Change",
-                              "category": "Category"}),
+        table.rename(
+            columns={
+                str(month_a): a,
+                str(month_b): b,
+                "difference": "Change",
+                "category": "Category",
+            }
+        ),
         hide_index=True,
         width="stretch",
-        column_config={col: st.column_config.NumberColumn(format="%.2f") for col in (a, b, "Change")},
+        column_config={
+            col: st.column_config.NumberColumn(format="%.2f") for col in (a, b, "Change")
+        },
     )

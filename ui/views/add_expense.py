@@ -41,7 +41,9 @@ def render() -> None:
                 st.error(str(exc), icon=":material/error:")
             else:
                 st.session_state["add_form_version"] = form_version + 1
-                flash(f"Saved {money(float(values['amount']), 2)} · {values['description'].strip()}")
+                flash(
+                    f"Saved {money(float(values['amount']), 2)} · {values['description'].strip()}"
+                )
                 st.rerun()
 
     with right:

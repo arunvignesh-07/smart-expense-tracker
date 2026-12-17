@@ -91,8 +91,13 @@ def test_add_expense_form_shows_validation_error(db_path) -> None:
 def test_transactions_search_filters_results(db_path) -> None:
     manager = ExpenseManager(Database(db_path))
     for text in ("Train ticket", "Coffee"):
-        manager.add_expense(amount=10, category="Food", description=text,
-                            expense_date=date(2026, 1, 5), payment_method="Cash")
+        manager.add_expense(
+            amount=10,
+            category="Food",
+            description=text,
+            expense_date=date(2026, 1, 5),
+            payment_method="Cash",
+        )
     at = _run("transactions")
     at.text_input(key="txn_search").input("coffee").run()
     assert not at.exception

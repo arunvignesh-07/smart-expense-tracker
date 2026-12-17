@@ -222,11 +222,7 @@ class ExpenseManager:
     def list_expenses(self, filters: ExpenseFilter | None = None) -> pd.DataFrame:
         """Return matching expenses as a typed pandas DataFrame."""
         filters = filters or ExpenseFilter()
-        if (
-            filters.start_date
-            and filters.end_date
-            and filters.start_date > filters.end_date
-        ):
+        if filters.start_date and filters.end_date and filters.start_date > filters.end_date:
             raise ValidationError("Start date must be on or before end date.")
         rows = self.db.search_expenses(
             search_text=filters.search_text,
@@ -257,8 +253,7 @@ class ExpenseManager:
         in_use = self.db.count_expenses_in_category(name)
         if in_use:
             raise ValidationError(
-                f"'{name}' is used by {in_use} expense(s); "
-                "re-categorise them before deleting it."
+                f"'{name}' is used by {in_use} expense(s); re-categorise them before deleting it."
             )
         if not self.db.delete_category(name):
             raise ValidationError("Default categories cannot be deleted.")

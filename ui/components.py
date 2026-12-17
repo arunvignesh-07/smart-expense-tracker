@@ -104,7 +104,7 @@ def transaction_list(df: pd.DataFrame) -> None:
             '<div class="set-txn"><div class="left">'
             f'<div class="desc">{escape(str(row.description))}</div>'
             f'<div class="meta"><span class="set-chip">{escape(str(row.category))}</span>'
-            f'{row.expense_date:%d %b %Y} · {escape(str(row.payment_method))}</div>'
+            f"{row.expense_date:%d %b %Y} · {escape(str(row.payment_method))}</div>"
             f'</div><div class="amt">{money(row.amount, 2)}</div></div>'
         )
     st.html(f'<div class="set-txn-list">{"".join(rows)}</div>')
@@ -124,9 +124,7 @@ def expense_table_config() -> dict:
         "expense_date": st.column_config.DateColumn("Date", format="DD MMM YYYY"),
         "description": st.column_config.TextColumn("Description"),
         "category": st.column_config.TextColumn("Category"),
-        "amount": st.column_config.NumberColumn(
-            "Amount", format=f"{CURRENCY_SYMBOL}%.2f"
-        ),
+        "amount": st.column_config.NumberColumn("Amount", format=f"{CURRENCY_SYMBOL}%.2f"),
         "payment_method": st.column_config.TextColumn("Payment"),
         "notes": st.column_config.TextColumn("Notes", width="medium"),
     }
@@ -218,7 +216,9 @@ SORT_OPTIONS = {
 DATE_PRESETS = ["All time", "This month", "Last 30 days", "Last 90 days", "This year", "Custom"]
 
 
-def date_range_for_preset(preset: str, today: date | None = None) -> tuple[date | None, date | None]:
+def date_range_for_preset(
+    preset: str, today: date | None = None
+) -> tuple[date | None, date | None]:
     today = today or date.today()
     if preset == "This month":
         return today.replace(day=1), today
@@ -233,7 +233,9 @@ def date_range_for_preset(preset: str, today: date | None = None) -> tuple[date 
 
 def date_range_picker(key: str, default: str = "All time") -> tuple[date | None, date | None]:
     """A preset selector, plus a calendar range picker when 'Custom' is chosen."""
-    preset = st.selectbox("Period", DATE_PRESETS, index=DATE_PRESETS.index(default), key=f"{key}_preset")
+    preset = st.selectbox(
+        "Period", DATE_PRESETS, index=DATE_PRESETS.index(default), key=f"{key}_preset"
+    )
     if preset != "Custom":
         return date_range_for_preset(preset)
     picked = st.date_input(
@@ -254,7 +256,9 @@ def filter_panel(categories: list[str], key: str = "txn") -> ExpenseFilter:
     top_left, top_right = st.columns([3, 2], vertical_alignment="bottom")
     with top_left:
         search = st.text_input(
-            "Search", placeholder="Search description or notes…", key=f"{key}_search",
+            "Search",
+            placeholder="Search description or notes…",
+            key=f"{key}_search",
             label_visibility="collapsed",
         )
     with top_right:

@@ -31,7 +31,9 @@ def edit_dialog(expense_id: int) -> None:
         return
     defaults = {**current, "expense_date": date.fromisoformat(current["expense_date"])}
     with st.form(f"edit_{expense_id}", border=False):
-        values = expense_form_fields(manager.get_category_names(), defaults, key=f"edit{expense_id}")
+        values = expense_form_fields(
+            manager.get_category_names(), defaults, key=f"edit{expense_id}"
+        )
         saved = st.form_submit_button("Save changes", type="primary", width="stretch")
     if saved:
         try:

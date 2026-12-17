@@ -83,10 +83,22 @@ def test_check_constraint_rejects_non_positive_amount(db: Database) -> None:
 
 def test_search_filters_and_sorting(db: Database) -> None:
     _add(db, amount=10, description="Coffee", category="Food", expense_date=date(2026, 1, 1))
-    _add(db, amount=500, description="Bus pass", category="Transportation",
-         payment_method="UPI", expense_date=date(2026, 1, 5))
-    _add(db, amount=50, description="Coffee beans", category="Food",
-         expense_date=date(2026, 2, 1), notes="")
+    _add(
+        db,
+        amount=500,
+        description="Bus pass",
+        category="Transportation",
+        payment_method="UPI",
+        expense_date=date(2026, 1, 5),
+    )
+    _add(
+        db,
+        amount=50,
+        description="Coffee beans",
+        category="Food",
+        expense_date=date(2026, 2, 1),
+        notes="",
+    )
 
     assert len(db.search_expenses(search_text="coffee")) == 2
     assert len(db.search_expenses(categories=["Transportation"])) == 1

@@ -41,8 +41,12 @@ def _base_layout(fig: go.Figure, height: int, show_legend: bool = False) -> go.F
     )
     fig.update_xaxes(showgrid=False, zeroline=False, title=None, fixedrange=True)
     fig.update_yaxes(
-        gridcolor=GRID, zeroline=False, title=None, fixedrange=True,
-        tickprefix=CURRENCY_SYMBOL, separatethousands=True,
+        gridcolor=GRID,
+        zeroline=False,
+        title=None,
+        fixedrange=True,
+        tickprefix=CURRENCY_SYMBOL,
+        separatethousands=True,
     )
     return fig
 
@@ -50,8 +54,12 @@ def _base_layout(fig: go.Figure, height: int, show_legend: bool = False) -> go.F
 def empty_figure(message: str = "No data for this selection", height: int = 260) -> go.Figure:
     fig = go.Figure()
     fig.add_annotation(text=message, showarrow=False, font=dict(size=14, color=MUTED))
-    fig.update_layout(height=height, margin=dict(l=0, r=0, t=0, b=0),
-                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    fig.update_layout(
+        height=height,
+        margin=dict(l=0, r=0, t=0, b=0),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
     fig.update_xaxes(visible=False)
     fig.update_yaxes(visible=False)
     return fig
@@ -118,15 +126,20 @@ def daily_trend(daily: pd.DataFrame, rolling_days: int = 7) -> go.Figure:
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
-            x=daily["date"], y=daily["total"], name="Daily total",
+            x=daily["date"],
+            y=daily["total"],
+            name="Daily total",
             marker_color="rgba(47,132,230,0.55)",
             hovertemplate=f"%{{x|%a, %d %b %Y}}<br>{_money_hover}<extra>Daily</extra>",
         )
     )
     fig.add_trace(
         go.Scatter(
-            x=daily["date"], y=rolling, name=f"{rolling_days}-day average",
-            mode="lines", line=dict(color=SECONDARY, width=2),
+            x=daily["date"],
+            y=rolling,
+            name=f"{rolling_days}-day average",
+            mode="lines",
+            line=dict(color=SECONDARY, width=2),
             hovertemplate=f"{_money_hover}<extra>{rolling_days}-day avg</extra>",
         )
     )
@@ -160,7 +173,9 @@ def month_comparison_bars(table: pd.DataFrame, label_a: str, label_b: str) -> go
             continue
         fig.add_trace(
             go.Bar(
-                x=table["category"], y=table[label], name=pd.Period(label).strftime("%b %Y"),
+                x=table["category"],
+                y=table[label],
+                name=pd.Period(label).strftime("%b %Y"),
                 marker_color=color,
                 hovertemplate=f"<b>%{{x}}</b><br>{_money_hover}<extra>%{{fullData.name}}</extra>",
             )

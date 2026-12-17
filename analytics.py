@@ -40,9 +40,7 @@ class SummaryMetrics:
         if self.previous_month_total == 0:
             return None
         return (
-            (self.current_month_total - self.previous_month_total)
-            / self.previous_month_total
-            * 100
+            (self.current_month_total - self.previous_month_total) / self.previous_month_total * 100
         )
 
 
@@ -111,11 +109,7 @@ def payment_method_breakdown(df: pd.DataFrame) -> pd.DataFrame:
     """Total and count per payment method, largest first."""
     if df.empty:
         return pd.DataFrame(columns=["payment_method", "total", "count"])
-    grouped = (
-        df.groupby("payment_method")["amount"]
-        .agg(total="sum", count="count")
-        .reset_index()
-    )
+    grouped = df.groupby("payment_method")["amount"].agg(total="sum", count="count").reset_index()
     grouped["payment_method"] = grouped["payment_method"].astype(str)
     return grouped.sort_values("total", ascending=False, ignore_index=True)
 
@@ -182,6 +176,7 @@ def available_months(df: pd.DataFrame) -> list[pd.Period]:
 
 def compare_months(df: pd.DataFrame, month_a: pd.Period, month_b: pd.Period) -> pd.DataFrame:
     """Per-category totals for two months plus the difference (b - a)."""
+
     def totals(period: pd.Period) -> pd.Series:
         subset = filter_month(df, period.year, period.month)
         return subset.groupby("category")["amount"].sum()

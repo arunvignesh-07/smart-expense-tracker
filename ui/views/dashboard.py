@@ -67,8 +67,10 @@ def render() -> None:
     with right:
         with st.container(border=True):
             section("By category", "All time")
-            plot(charts.horizontal_bars(analytics.category_breakdown(df), "category"),
-                 key="dash_categories")
+            plot(
+                charts.horizontal_bars(analytics.category_breakdown(df), "category"),
+                key="dash_categories",
+            )
 
     left, right = st.columns([3, 2], gap="large")
     with left:
@@ -80,5 +82,6 @@ def render() -> None:
         with st.container(border=True):
             section("Recent transactions")
             transaction_list(df.head(6))
-            st.page_link(page("transactions"), label="View all transactions",
-                         icon=":material/arrow_forward:")
+            st.page_link(
+                page("transactions"), label="View all transactions", icon=":material/arrow_forward:"
+            )

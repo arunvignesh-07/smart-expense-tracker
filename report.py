@@ -37,7 +37,9 @@ def monthly_summary_csv(report: dict) -> bytes:
 def monthly_report_html(report: dict) -> str:
     """Render the dict from ``analytics.monthly_report`` as an HTML page."""
     change = report["change_pct"]
-    change_text = "n/a (no data last month)" if change is None else f"{change:+.1f}% vs previous month"
+    change_text = (
+        "n/a (no data last month)" if change is None else f"{change:+.1f}% vs previous month"
+    )
 
     category_rows = "".join(
         f"<tr><td>{escape(str(r.category))}</td><td class='num'>{_money(r.total)}</td>"
@@ -79,12 +81,12 @@ def monthly_report_html(report: dict) -> str:
 <h1>{escape(title)}</h1>
 <div class="muted">{escape(APP_NAME)} · generated {generated}</div>
 <div class="kpis">
-  <div class="kpi"><span>Total spent</span><b>{_money(report['total'])}</b></div>
-  <div class="kpi"><span>Transactions</span><b>{report['count']}</b></div>
-  <div class="kpi"><span>Avg. per day</span><b>{_money(report['average_daily'])}</b></div>
-  <div class="kpi"><span>Top category</span><b>{escape(str(report['top_category'] or '—'))}</b></div>
+  <div class="kpi"><span>Total spent</span><b>{_money(report["total"])}</b></div>
+  <div class="kpi"><span>Transactions</span><b>{report["count"]}</b></div>
+  <div class="kpi"><span>Avg. per day</span><b>{_money(report["average_daily"])}</b></div>
+  <div class="kpi"><span>Top category</span><b>{escape(str(report["top_category"] or "—"))}</b></div>
 </div>
-<p><b>Change:</b> {escape(change_text)} (previous month: {_money(report['previous_total'])}).</p>
+<p><b>Change:</b> {escape(change_text)} (previous month: {_money(report["previous_total"])}).</p>
 <h2>By category</h2>
 <div class="wrap"><table><tr><th>Category</th><th class="num">Total</th><th class="num">Txns</th><th class="num">Share</th></tr>{category_rows}</table></div>
 <h2>By payment method</h2>

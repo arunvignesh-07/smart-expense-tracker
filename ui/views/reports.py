@@ -42,8 +42,11 @@ def render() -> None:
     kpi_grid(
         [
             Kpi("Total spent", money(report["total"]), change_html(report["change_pct"])),
-            Kpi("Transactions", f"{report['count']:,}",
-                f"Avg. {money(report['average_transaction'], 2)} each"),
+            Kpi(
+                "Transactions",
+                f"{report['count']:,}",
+                f"Avg. {money(report['average_transaction'], 2)} each",
+            ),
             Kpi("Avg. per day", money(report["average_daily"], 2), "Over the whole month"),
             Kpi("Top category", str(report["top_category"] or "—")),
         ]
@@ -72,7 +75,9 @@ def render() -> None:
         c3.download_button(
             "This month's transactions (CSV)",
             data=analytics.to_csv_bytes(report["transactions"][["id", *TABLE_COLUMNS]]),
-            file_name=report_builder.report_filename(report, "csv").replace("report", "transactions"),
+            file_name=report_builder.report_filename(report, "csv").replace(
+                "report", "transactions"
+            ),
             mime="text/csv",
             icon=":material/download:",
             width="stretch",
@@ -97,5 +102,9 @@ def render() -> None:
         plot(charts.horizontal_bars(report["categories"], "category"), key="rep_cat")
 
     section("Largest expenses this month")
-    st.dataframe(report["largest"][TABLE_COLUMNS], hide_index=True, width="stretch",
-                 column_config=expense_table_config())
+    st.dataframe(
+        report["largest"][TABLE_COLUMNS],
+        hide_index=True,
+        width="stretch",
+        column_config=expense_table_config(),
+    )
