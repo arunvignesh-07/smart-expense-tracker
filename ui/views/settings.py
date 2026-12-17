@@ -8,11 +8,30 @@ from html import escape
 import streamlit as st
 
 import analytics
-from config import IS_BROWSER, get_db_path
+from config import RUNTIME, get_db_path
 from expense import ValidationError
 from importer import import_expenses
 from sample_data import generate_sample_expenses
 from ui.components import flash, get_manager, page_header, section, show_flash
+
+STORAGE_NOTES = {
+    "server": "Database file: `{path}`",
+    "web": (
+        "Data lives in this browser only. It isn't uploaded anywhere and isn't "
+        "shared between devices. Clearing this site's browser data erases it, so "
+        "download a backup now and then."
+    ),
+    "desktop": (
+        "Data is a file in this app's data folder on this computer "
+        r"(Windows: %APPDATA%\Smart Expense Tracker\data, macOS: "
+        "~/Library/Application Support/Smart Expense Tracker/data). It is never "
+        "uploaded, and it is kept when you update or uninstall the app."
+    ),
+    "android": (
+        "Data is stored inside this app on your phone and never uploaded. "
+        "Uninstalling the app erases it, so download a backup first."
+    ),
+}
 
 
 def render() -> None:
@@ -67,16 +86,8 @@ def _categories_card(manager) -> None:
 def _data_card(manager) -> None:
     with st.container(border=True):
         count = manager.count()
-        if IS_BROWSER:
-            section("Your data", f"{count:,} expenses saved privately on this device")
-            st.caption(
-                "Data lives in this browser only. It isn't uploaded anywhere and "
-                "isn't shared between devices. Clearing this site's browser data "
-                "erases it, so download a backup now and then."
-            )
-        else:
-            section("Your data", f"{count:,} expenses stored locally in SQLite")
-            st.caption(f"Database file: `{get_db_path()}`")
+        section("Your data", f"{count:,} expenses saved privately on this device")
+        st.caption(STORAGE_NOTES.get(RUNTIME, "").format(path=get_db_path()))
 
         st.download_button(
             "Download backup (CSV)",

@@ -21,6 +21,33 @@ BASE_DIR = Path(__file__).resolve().parent
 
 DEFAULT_DB_PATH = BASE_DIR / "data" / "expenses.db"
 
+# In the browser / packaged apps, this folder is persisted to the device's
+# storage (IndexedDB); the build scripts mount it under this exact path.
+BROWSER_DATA_DIR = "/home/pyodide/data"
+
+
+def detect_runtime() -> str:
+    """Where the app is running: "server", "web", "desktop" or "android".
+
+    The web and Android builds set EXPENSE_RUNTIME explicitly. The desktop app
+    runs Python inside Node.js (Electron), which we detect via ``js.process``.
+    """
+    if not IS_BROWSER:
+        return "server"
+    if os.environ.get("EXPENSE_RUNTIME"):
+        return os.environ["EXPENSE_RUNTIME"]
+    try:
+        import js  # only available under Pyodide
+
+        if getattr(getattr(js, "process", None), "versions", None) is not None:
+            return "desktop"
+    except ImportError:
+        pass
+    return "web"
+
+
+RUNTIME = detect_runtime()
+
 
 def get_db_path() -> Path:
     """Database location; override it with the EXPENSE_DB_PATH variable.
@@ -28,7 +55,8 @@ def get_db_path() -> Path:
     Read on every call (not once at import) so tests and deployments can
     point the app at a different file.
     """
-    return Path(os.environ.get("EXPENSE_DB_PATH", DEFAULT_DB_PATH))
+    default = Path(BROWSER_DATA_DIR) / "expenses.db" if IS_BROWSER else DEFAULT_DB_PATH
+    return Path(os.environ.get("EXPENSE_DB_PATH", default))
 
 
 CURRENCY_SYMBOL = os.environ.get("EXPENSE_CURRENCY", "₹")

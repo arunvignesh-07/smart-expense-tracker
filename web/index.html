@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Expenses" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@__STLITE_VERSION__/build/stlite.css" />
+    <link rel="stylesheet" href="__STLITE_BASE__/stlite.css" />
     <style>
       html, body { margin: 0; height: 100%; }
       #splash {
@@ -45,14 +45,21 @@
       <img src="icons/icon-192.png" alt="" />
       <h1>Smart Expense Tracker</h1>
       <div class="bar"></div>
-      <p id="splash-text">Starting… The first launch downloads the app (about 30&nbsp;MB) and can take up to a minute. After that it opens quickly, even offline.</p>
+      <p id="splash-text">__SPLASH_TEXT__</p>
     </div>
     <div id="root"></div>
 
     <script type="module">
-      import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@__STLITE_VERSION__/build/stlite.js";
+      import { mount } from "__STLITE_BASE__/stlite.js";
 
       const config = __MOUNT_CONFIG__;
+      // Python runs in a worker, so local URLs must be absolute.
+      const absolute = (url) => new URL(url, location.href).href;
+      if (config.pyodideUrl) config.pyodideUrl = absolute(config.pyodideUrl);
+      if (config.wheelUrls) {
+        for (const key of Object.keys(config.wheelUrls)) config.wheelUrls[key] = absolute(config.wheelUrls[key]);
+      }
+      for (const archive of config.archives || []) archive.url = absolute(archive.url);
 
       // Deep links (e.g. /reports, or refreshing while on a page) are served
       // the 404.html copy of this file. stlite treats the URL at mount time as
@@ -82,8 +89,8 @@
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
       }
-      // Register the service worker (enables install + offline use).
-      if ("serviceWorker" in navigator) {
+      // Register the service worker (enables install + offline use on the web).
+      if (__REGISTER_SW__ && "serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js").catch((err) => console.warn("SW registration failed", err));
       }
     </script>

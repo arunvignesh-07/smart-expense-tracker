@@ -6,6 +6,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 [![Code style: Ruff](https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/arunvignesh-07/smart-expense-tracker?label=download)](https://github.com/arunvignesh-07/smart-expense-tracker/releases/latest)
 [![Deploy web app](https://github.com/arunvignesh-07/smart-expense-tracker/actions/workflows/pages.yml/badge.svg)](https://github.com/arunvignesh-07/smart-expense-tracker/actions/workflows/pages.yml)
 
 A responsive personal-finance web app for recording, managing, analysing and
@@ -13,10 +14,31 @@ visualising your expenses. It is built with **Python**, **Streamlit**,
 **SQLite**, **Pandas** and **Plotly**. It works on desktops, laptops, tablets
 and phones, and has light and dark themes.
 
-### 📲 [Open the app →](https://arunvignesh-07.github.io/smart-expense-tracker/)
+## ⬇️ Download
 
-**Install it on your computer or phone** — no Python, no account, no server.
-The app runs entirely in your browser, and **your data stays on your device**.
+### [Download the latest version →](https://github.com/arunvignesh-07/smart-expense-tracker/releases/latest)
+
+Ready-made apps that work **completely offline**: no Python, no account, no
+internet. Open the release page and pick the file for your device under **Assets**:
+
+| Device | File |
+|---|---|
+| **Windows 10/11** | `…-Windows-Setup.exe` (installer) or `…-Windows-Portable.exe` (no install) |
+| **Mac** | `…-macOS-arm64.dmg` (Apple Silicon, M1 or newer) or `…-macOS-x64.dmg` (Intel) |
+| **Linux** | `…-Linux-x64.AppImage` |
+| **Android 8+** | `…-Android.apk` |
+| **iPhone / iPad** | Use the web app below (*Add to Home Screen*). Apple only allows installing apps through the App Store. |
+
+The apps are not signed with a paid certificate, so the first time you open
+one your system asks you to confirm. On **Windows**, click *More info → Run
+anyway*. On **macOS**, go to *System Settings → Privacy & Security → Open
+Anyway*. On **Android**, allow *Install unknown apps*. The release notes
+explain each step.
+
+### 📲 Or use the web app: [open it in your browser →](https://arunvignesh-07.github.io/smart-expense-tracker/)
+
+You can also **install the web app** on any device. It runs entirely in your
+browser, and **your data stays on your device**.
 
 | Device | How to install |
 |---|---|
@@ -49,7 +71,7 @@ After that it starts in a few seconds and **works offline**.
 | **Analytics** | Spending by category and payment method, monthly trends, daily spending, average spend per weekday, highest and lowest expenses, and a side-by-side comparison of any two months |
 | **Reports** | Monthly summary, downloadable HTML report (print it or save it as PDF), category summary CSV, monthly or full transaction CSV export |
 | **Backup & import** | One-tap CSV backup; import a backup or any CSV with Date, Description, Category and Amount columns. Rows are validated and duplicates skipped; missing categories are created. |
-| **Installable app** | Installs like a native app on Windows, macOS, Linux, Android and iOS. Works offline after the first launch. |
+| **Apps for every device** | Downloadable offline apps for Windows (`.exe`), macOS (`.dmg`), Linux (`.AppImage`) and Android (`.apk`), plus an installable web app for iPhone and any browser. |
 | **Validation** | Rejects zero, negative, non-numeric and extreme amounts, future dates, unknown categories and payment methods, and over-long text. All problems are reported at once. |
 | **Themes** | Light and dark themes (⋮ menu → Settings → Choose app theme), or follow your device's setting |
 | **Responsive** | Layout adapts from 4-column desktop to stacked mobile. Navigation collapses into a menu on small screens, and buttons are touch-friendly. |
@@ -120,8 +142,14 @@ FirstProject/
 │       ├── dashboard.py  add_expense.py  transactions.py
 │       └── analytics_view.py  reports.py  settings.py
 ├── web/                   # Installable-app shell: page, manifest, service worker, icons
-├── scripts/build_web.py   # Builds the browser version into site/
+├── desktop/               # Windows / macOS / Linux app (Electron + stlite desktop)
+├── mobile/                # Android app (Capacitor), icons, download bridge
+├── scripts/
+│   ├── build_web.py       # Builds the browser version into site/
+│   ├── stage_desktop.py   # Copies the app into desktop/ before packaging
+│   └── build_mobile.py    # Builds the fully offline bundle for Android
 ├── tests/                 # Pytest suite (uses temporary databases)
+│   └── e2e/               # Smoke test that drives the packaged desktop app
 ├── assets/                # Logo and README screenshots
 ├── data/                  # Your local database lives here (git-ignored)
 ├── .streamlit/config.toml # Light/dark theme configuration
@@ -131,18 +159,22 @@ FirstProject/
 └── pyproject.toml         # Project metadata + pytest settings
 ```
 
-### Two ways to run the same code
+### Three ways to run the same code
 
-| | Installable web app | Local server |
-|---|---|---|
-| Runs on | The user's browser (Python compiled to WebAssembly via **stlite**) | Your computer (`streamlit run app.py`) |
-| Data stored in | Browser storage (IndexedDB) on each device | `data/expenses.db` on your computer |
-| Needs Python installed | No | Yes |
-| Hosting | Static files on GitHub Pages, deployed by GitHub Actions | None |
+| | Downloaded apps | Web app | Local server |
+|---|---|---|---|
+| Runs on | Windows, macOS, Linux (Electron) and Android (Capacitor) | Any modern browser | Your computer (`streamlit run app.py`) |
+| How Python runs | Bundled WebAssembly Python (**Pyodide** via **stlite**) | Same, downloaded on first visit | Regular Python |
+| Internet needed | Never | First visit only | No |
+| Data stored in | A SQLite file in the app's private folder | Browser storage (IndexedDB) | `data/expenses.db` |
+| Built by | `release.yml` on every version tag | `pages.yml` on every push | – |
+
+The downloaded apps bundle everything the app needs: the Python runtime,
+pandas, Plotly and Streamlit. That is why they work with no internet at all.
 
 `scripts/build_web.py` copies the app's Python files into `site/`, together with
 a page that boots stlite, a web-app manifest and a service worker for
-offline use. The code detects the browser via `config.IS_BROWSER` only to adjust
+offline use. The code detects where it runs (`config.RUNTIME`) only to adjust the
 wording in Settings. Everything else is identical.
 
 ### Database schema
@@ -217,6 +249,40 @@ python -m http.server -d site 8000   # open http://localhost:8000
 Pushing to `main` builds and deploys it to GitHub Pages automatically
 (`.github/workflows/pages.yml`), after the tests pass.
 
+### Building the downloadable apps
+
+The apps are built automatically on GitHub when a version tag is pushed. The
+same steps work locally (requires Node.js 24+):
+
+```bash
+python scripts/stage_desktop.py
+cd desktop && npm ci && npm run dump      # offline Python runtime + packages
+npx electron-builder --win                # or --mac / --linux  -> desktop/dist/
+cd ../mobile && npm ci && cd ..
+python scripts/build_mobile.py            # Android web bundle -> mobile/www/
+```
+
+The Android APK itself needs the Android SDK, so it is built in GitHub Actions
+(`.github/workflows/release.yml`).
+
+### Publishing a release
+
+1. Update the version in `pyproject.toml`, `desktop/package.json`,
+   `mobile/package.json` and `CHANGELOG.md`.
+2. Commit, then tag and push: `git tag v1.2.0 && git push origin v1.2.0`.
+3. The **Release** workflow:
+   - runs the tests;
+   - builds every app;
+   - opens each packaged desktop app and clicks through every page,
+     checking that data survives a restart and that no internet is used;
+   - starts the APK in an Android emulator;
+   - publishes everything on the Releases page with SHA-256 checksums.
+
+To sign the Android app with your own key, add two repository secrets:
+`ANDROID_KEYSTORE_BASE64` (the base64-encoded keystore) and
+`ANDROID_KEYSTORE_PASSWORD`. Without them, the workflow publishes a
+debug-signed APK. It installs fine, but updates must be signed with the same key.
+
 ### Configuration (optional)
 
 | Environment variable | Default | Purpose |
@@ -230,7 +296,7 @@ Pushing to `main` builds and deploys it to GitHub Pages automatically
 pytest
 ```
 
-The suite has **87 tests**:
+The suite has **91 tests**:
 
 | File | Covers |
 |---|---|
@@ -240,7 +306,12 @@ The suite has **87 tests**:
 | `tests/test_report.py` | HTML report (including escaping of user text) and CSV summary |
 | `tests/test_importer.py` | CSV import: export → import round trip, duplicates, invalid rows, bad files |
 | `tests/test_build_web.py` | Web build: every module shipped, placeholders filled, manifest icons present, cache-busting build ID |
+| `tests/test_config.py` | Runtime detection (server, web, Android) and the database location |
 | `tests/test_app.py` | Every page renders (empty and with data), the add-expense form, validation messages, search, settings |
+
+`tests/e2e/smoke_desktop.py` is an end-to-end test for the packaged desktop
+app (run by the release workflow): `pip install playwright`, then
+`python tests/e2e/smoke_desktop.py "path/to/Smart Expense Tracker.exe"`.
 
 Every test uses a **temporary database** (pytest's `tmp_path`), so running the
 tests never touches your real data.
@@ -260,7 +331,9 @@ for guidelines and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## 🔒 Privacy
 
-- **Installable app:** expenses are stored only in your browser on your device.
+- **Downloaded apps:** expenses are stored in a SQLite file in the app's private
+  data folder. The apps never connect to the internet.
+- **Web app:** expenses are stored only in your browser on your device.
   Nothing is sent to a server. The only network requests download the app and
   its open-source libraries (from GitHub Pages, jsDelivr and PyPI).
 - **Local server:** expenses stay in `data/expenses.db` on your computer.

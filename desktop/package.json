@@ -1,0 +1,115 @@
+{
+  "name": "smart-expense-tracker",
+  "productName": "Smart Expense Tracker",
+  "version": "1.2.0",
+  "description": "Track, analyse and visualise your personal expenses. Works offline; your data stays on your device.",
+  "author": "Arunvignesh R S",
+  "license": "MIT",
+  "homepage": "https://github.com/arunvignesh-07/smart-expense-tracker",
+  "private": true,
+  "main": "./build/electron/main.js",
+  "scripts": {
+    "dump": "dump-stlite-desktop-artifacts",
+    "serve": "cross-env NODE_ENV=production electron .",
+    "app:dir": "electron-builder --dir",
+    "app:dist": "electron-builder --publish never",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "build": {
+    "appId": "io.github.arunvignesh07.smartexpensetracker",
+    "productName": "Smart Expense Tracker",
+    "copyright": "Copyright © 2026 Arunvignesh R S",
+    "files": [
+      "build/**/*"
+    ],
+    "directories": {
+      "buildResources": "resources",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Smart Expense Tracker",
+      "artifactName": "SmartExpenseTracker-${version}-Windows-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "SmartExpenseTracker-${version}-Windows-Portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.finance",
+      "icon": "resources/icon.png",
+      "identity": "-"
+    },
+    "dmg": {
+      "artifactName": "SmartExpenseTracker-${version}-macOS-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Finance",
+      "icon": "resources/icon.png"
+    },
+    "appImage": {
+      "artifactName": "SmartExpenseTracker-${version}-Linux-x64.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@stlite/desktop": "0.107.0",
+    "cross-env": "10.1.0",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0"
+  },
+  "stlite": {
+    "desktop": {
+      "files": [
+        "app",
+        ".streamlit"
+      ],
+      "entrypoint": "app/app.py",
+      "dependencies": [
+        "pandas",
+        "plotly==7.2.0"
+      ],
+      "appMenu": false,
+      "nodeJsWorker": true,
+      "nodefsMountpoints": {
+        "/home/pyodide/data": "{{userData}}/data"
+      }
+    }
+  }
+}

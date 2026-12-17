@@ -21,6 +21,9 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from config import BROWSER_DATA_DIR  # noqa: E402
+
 WEB = ROOT / "web"
 OUT = ROOT / "site"
 
@@ -28,7 +31,12 @@ STLITE_VERSION = "1.14.0"
 # Packages installed in the browser. pandas comes prebuilt with Pyodide;
 # plotly is pure Python and downloaded from PyPI.
 REQUIREMENTS = ["pandas", "plotly==7.2.0"]
-DATA_DIR = "/home/pyodide/data"  # persisted to the browser's IndexedDB
+DATA_DIR = BROWSER_DATA_DIR  # persisted to the browser's IndexedDB
+STLITE_CDN = f"https://cdn.jsdelivr.net/npm/@stlite/browser@{STLITE_VERSION}/build"
+WEB_SPLASH = (
+    "Starting… The first launch downloads the app (about 30&nbsp;MB) and can take "
+    "up to a minute. After that it opens quickly, even offline."
+)
 
 APP_FILES = [
     "app.py",
@@ -71,6 +79,27 @@ def streamlit_config() -> dict:
     return config
 
 
+def render_index(mount_config: dict, stlite_base: str, register_sw: bool, splash: str) -> str:
+    """Fill the page template shared by the web and Android builds."""
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    replacements = {
+        "__STLITE_BASE__": stlite_base,
+        "__SPLASH_TEXT__": splash,
+        "__REGISTER_SW__": "true" if register_sw else "false",
+        "__MOUNT_CONFIG__": json.dumps(mount_config, indent=2),
+    }
+    for placeholder, value in replacements.items():
+        html = html.replace(placeholder, value)
+    return html
+
+
+def copy_app_files(dest: Path) -> None:
+    for rel in APP_FILES:
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, target)
+
+
 def build(out: Path = OUT) -> Path:
     """Assemble the static site into ``out`` and return it."""
     if out.exists():
@@ -83,12 +112,9 @@ def build(out: Path = OUT) -> Path:
     for template in ("index.html", "sw.js"):
         digest.update((WEB / template).read_bytes())
     digest.update(json.dumps(streamlit_config(), sort_keys=True).encode())
+    copy_app_files(out / "app")
     for rel in APP_FILES:
-        src = ROOT / rel
-        dst = out / "app" / rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
-        digest.update(rel.encode() + src.read_bytes())
+        digest.update(rel.encode() + (ROOT / rel).read_bytes())
     for rel in STATIC_FILES:
         dst = out / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -102,13 +128,11 @@ def build(out: Path = OUT) -> Path:
         # ?v=<build id> makes browsers fetch fresh files after each release.
         "files": {rel: {"url": f"app/{rel}?v={build_id}"} for rel in APP_FILES},
         "idbfsMountpoints": [DATA_DIR],
-        "env": {"EXPENSE_DB_PATH": f"{DATA_DIR}/expenses.db"},
+        "env": {"EXPENSE_DB_PATH": f"{DATA_DIR}/expenses.db", "EXPENSE_RUNTIME": "web"},
         "streamlitConfig": streamlit_config(),
     }
 
-    html = (WEB / "index.html").read_text(encoding="utf-8")
-    html = html.replace("__STLITE_VERSION__", STLITE_VERSION)
-    html = html.replace("__MOUNT_CONFIG__", json.dumps(mount_config, indent=2))
+    html = render_index(mount_config, STLITE_CDN, register_sw=True, splash=WEB_SPLASH)
     (out / "index.html").write_text(html, encoding="utf-8")
     # GitHub Pages serves 404.html for unknown paths, so deep links such as
     # /add or /reports still open the app.

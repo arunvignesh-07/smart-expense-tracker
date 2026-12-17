@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.arunvignesh07.smartexpensetracker",
+  "appName": "Smart Expense Tracker",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

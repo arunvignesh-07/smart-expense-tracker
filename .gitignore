@@ -32,3 +32,19 @@ exports/
 .DS_Store
 Thumbs.db
 site/
+
+# --- Packaged apps (build outputs) ---
+desktop/node_modules/
+desktop/build/
+desktop/dist/
+desktop/app/
+desktop/.streamlit/
+mobile/node_modules/
+mobile/android/
+mobile/www/
+mobile/resources/
+
+# Signing keys (never commit)
+.secrets/
+*.jks
+*.keystore

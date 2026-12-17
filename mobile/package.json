@@ -1,0 +1,22 @@
+{
+  "name": "smart-expense-tracker-mobile",
+  "version": "1.2.0",
+  "description": "Android app for Smart Expense Tracker (fully offline).",
+  "author": "Arunvignesh R S",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0",
+    "@stlite/browser": "1.14.0"
+  }
+}

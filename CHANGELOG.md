@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-17
+
+### Added
+- Downloadable apps that work completely offline (no internet needed, ever):
+  - Windows installer and portable `.exe`
+  - macOS `.dmg` for Apple Silicon and Intel Macs
+  - Linux `.AppImage`
+  - Android `.apk`
+- Each app bundles its own Python runtime and keeps data in a private
+  SQLite database on the device.
+- Download buttons (CSV export, backup) open the share sheet on Android.
+- Release workflow: builds every app, smoke-tests the packaged desktop apps
+  on Windows, macOS and Linux and the APK in an Android emulator, then
+  publishes them on the GitHub Releases page with SHA-256 checksums.
+
+### Changed
+- The Settings page explains where each version of the app stores its data.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
