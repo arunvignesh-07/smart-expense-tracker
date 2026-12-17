@@ -8,9 +8,13 @@ one-line edit here.
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 APP_NAME = "Smart Expense Tracker"
+
+# True when running inside a web browser (the installable app, via Pyodide).
+IS_BROWSER = sys.platform == "emscripten"
 
 # Folder that contains this file, i.e. the project root.
 BASE_DIR = Path(__file__).resolve().parent

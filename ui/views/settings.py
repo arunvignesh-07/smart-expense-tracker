@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from datetime import date
 from html import escape
 
 import streamlit as st
 
-from config import get_db_path
+import analytics
+from config import IS_BROWSER, get_db_path
 from expense import ValidationError
+from importer import import_expenses
 from sample_data import generate_sample_expenses
 from ui.components import flash, get_manager, page_header, section, show_flash
 
@@ -64,8 +67,27 @@ def _categories_card(manager) -> None:
 def _data_card(manager) -> None:
     with st.container(border=True):
         count = manager.count()
-        section("Your data", f"{count:,} expenses stored locally in SQLite")
-        st.caption(f"Database file: `{get_db_path()}`")
+        if IS_BROWSER:
+            section("Your data", f"{count:,} expenses saved privately on this device")
+            st.caption(
+                "Data lives in this browser only. It isn't uploaded anywhere and "
+                "isn't shared between devices. Clearing this site's browser data "
+                "erases it, so download a backup now and then."
+            )
+        else:
+            section("Your data", f"{count:,} expenses stored locally in SQLite")
+            st.caption(f"Database file: `{get_db_path()}`")
+
+        st.download_button(
+            "Download backup (CSV)",
+            data=analytics.to_csv_bytes(manager.list_expenses()),
+            file_name=f"expense_backup_{date.today():%Y%m%d}.csv",
+            mime="text/csv",
+            icon=":material/backup:",
+            width="stretch",
+            disabled=count == 0,
+        )
+        _import_section(manager)
 
         if st.button(
             "Load sample data",
@@ -91,6 +113,35 @@ def _data_card(manager) -> None:
                 st.session_state.pop("confirm_delete_all", None)
                 flash(f"Deleted {removed} expenses", icon="🗑️")
                 st.rerun()
+
+
+def _import_section(manager) -> None:
+    with st.expander("Import from CSV", icon=":material/upload_file:"):
+        st.write(
+            "Restore a backup or move data from another device. Use a CSV exported "
+            "from this app, or any file with **Date, Description, Category, Amount** "
+            "columns. Expenses already here are skipped."
+        )
+        uploaded = st.file_uploader("CSV file", type=["csv"], key="import_file")
+        if uploaded is not None and st.button(
+            "Import expenses", type="primary", icon=":material/upload:", width="stretch"
+        ):
+            try:
+                result = import_expenses(manager, uploaded.getvalue())
+            except ValidationError as exc:
+                st.error(str(exc))
+                return
+            parts = [f"Imported {result.added} expense(s)"]
+            if result.duplicates:
+                parts.append(f"skipped {result.duplicates} already present")
+            if result.new_categories:
+                parts.append(f"added categories: {', '.join(result.new_categories)}")
+            (st.success if result.added or result.duplicates else st.warning)(
+                "; ".join(parts) + "."
+            )
+            if result.errors:
+                st.warning(f"{result.failed} row(s) were skipped because of errors:")
+                st.code("\n".join(result.errors[:20]), language=None)
 
 
 def _appearance_card() -> None:
