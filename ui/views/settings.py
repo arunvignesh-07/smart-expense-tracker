@@ -24,7 +24,8 @@ STORAGE_NOTES = {
     "desktop": (
         "Data is a file in this app's data folder on this computer "
         r"(Windows: %APPDATA%\Smart Expense Tracker\data, macOS: "
-        "~/Library/Application Support/Smart Expense Tracker/data). It is never "
+        "~/Library/Application Support/Smart Expense Tracker/data, Linux: "
+        "~/.config/Smart Expense Tracker/data). It is never "
         "uploaded, and it is kept when you update or uninstall the app."
     ),
     "android": (

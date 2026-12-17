@@ -195,6 +195,13 @@ jobs:
             cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           fi
           ls -lh "$apk"
+          # The app cannot start without these files: make sure they are packaged intact.
+          for f in index.html pyodide/pyodide.asm.wasm python-packages.bin; do
+            size=$(unzip -l "$apk" "assets/public/$f" | awk 'NR == 4 {print $1}')
+            expected=$(stat -c %s "$GITHUB_WORKSPACE/mobile/www/$f")
+            echo "$f: apk=$size www=$expected"
+            test "$size" = "$expected"
+          done
 
       - uses: actions/upload-artifact@v4
         with:

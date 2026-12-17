@@ -38,6 +38,10 @@ STLITE_BUILD = ROOT / "mobile" / "node_modules" / "@stlite" / "browser" / "build
 OUT = ROOT / "mobile" / "www"
 BRIDGE = ROOT / "mobile" / "download-bridge.js"
 SNAPSHOT = "site-packages-snapshot.tar.gz"
+# Android's build tools treat *.gz assets specially (the file does not reach
+# the app intact), so the archive is shipped under a neutral name. The format
+# is passed to Pyodide explicitly, so the extension does not matter.
+SNAPSHOT_ASSET = "python-packages.bin"
 SPLASH = "Starting… This takes a few seconds."
 
 
@@ -81,7 +85,7 @@ def build(out: Path = OUT) -> Path:
 
     shutil.copytree(STLITE_BUILD, out / "stlite", ignore=shutil.ignore_patterns("*.map", "*.d.ts"))
     shutil.copytree(DESKTOP_BUILD / "pyodide", out / "pyodide")
-    shutil.copy2(DESKTOP_BUILD / SNAPSHOT, out / SNAPSHOT)
+    shutil.copy2(DESKTOP_BUILD / SNAPSHOT, out / SNAPSHOT_ASSET)
     copy_app_files(out / "app")
     shutil.copytree(WEB / "icons", out / "icons")
     shutil.copy2(WEB / "manifest.webmanifest", out / "manifest.webmanifest")
@@ -95,7 +99,7 @@ def build(out: Path = OUT) -> Path:
     mount_config = {
         "entrypoint": "app.py",
         "files": {rel: {"url": f"app/{rel}"} for rel in APP_FILES},
-        "archives": [{"url": SNAPSHOT, "format": "gztar", "options": {"extractDir": "/"}}],
+        "archives": [{"url": SNAPSHOT_ASSET, "format": "gztar", "options": {"extractDir": "/"}}],
         "requirements": [],
         "prebuiltPackageNames": prebuilt,
         "pyodideUrl": "pyodide/pyodide.mjs",
