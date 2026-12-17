@@ -1,0 +1,204 @@
+# 💸 Smart Expense Tracker
+
+A responsive personal-finance web app for recording, managing, analysing and
+visualising your expenses. It is built with **Python**, **Streamlit**,
+**SQLite**, **Pandas** and **Plotly**. It works on desktops, laptops, tablets
+and phones, and has light and dark themes.
+
+![Dashboard on desktop](assets/screenshots/dashboard-desktop-light.png)
+
+---
+
+## ✨ Features
+
+| Area | What you can do |
+|---|---|
+| **Dashboard** | Total spent, current month (with % change vs last month), average daily spend, top category, monthly bar chart, category breakdown, 30-day daily chart with a 7-day average, recent transactions |
+| **Expense management** | Add, view, edit and delete expenses with amount, category, date, payment method, description and notes. Edits and deletes happen in a dialog, and deleting asks for confirmation. |
+| **Categories** | 8 default categories (Food, Transportation, Education, Shopping, Entertainment, Healthcare, Bills, Others) plus your own custom categories. A category that is still in use can't be deleted. |
+| **Search & filter** | Search descriptions and notes; filter by category, payment method and date range (presets or a custom range); sort by date or amount |
+| **Analytics** | Spending by category and payment method, monthly trends, daily spending, average spend per weekday, highest and lowest expenses, and a side-by-side comparison of any two months |
+| **Reports** | Monthly summary, downloadable HTML report (print it or save it as PDF), category summary CSV, monthly or full transaction CSV export |
+| **Validation** | Rejects zero, negative, non-numeric and extreme amounts, future dates, unknown categories and payment methods, and over-long text. All problems are reported at once. |
+| **Themes** | Light and dark themes (⋮ menu → Settings → Choose app theme), or follow your device's setting |
+| **Responsive** | Layout adapts from 4-column desktop to stacked mobile. Navigation collapses into a menu on small screens, and buttons are touch-friendly. |
+
+## 📸 Screenshots
+
+> All screenshots use generated **sample data**, not real financial information.
+
+| Laptop · dark theme | Tablet · analytics |
+|---|---|
+| ![Dashboard dark](assets/screenshots/dashboard-laptop-dark.png) | ![Analytics tablet](assets/screenshots/analytics-tablet.png) |
+
+| Phone · dashboard | Phone · transactions (dark) | Phone · edit dialog |
+|---|---|---|
+| ![Phone dashboard](assets/screenshots/dashboard-phone.png) | ![Phone transactions](assets/screenshots/transactions-phone-dark.png) | ![Edit dialog](assets/screenshots/edit-dialog-phone.png) |
+
+<details>
+<summary>Reports page (desktop)</summary>
+
+![Reports](assets/screenshots/reports-desktop.png)
+</details>
+
+## 🧰 Technology stack
+
+| Technology | Why it is used |
+|---|---|
+| **Python 3.11+** | Application and business logic |
+| **Streamlit** | Builds the interactive web UI in pure Python, with no HTML/JS framework needed |
+| **SQLite** (`sqlite3`, built into Python) | Persistent storage in a single local file, with no database server to install |
+| **Pandas** | Grouping, resampling and aggregation for analytics |
+| **Plotly** | Interactive charts with hover tooltips that resize with the screen |
+| **Pytest** | Automated tests for the database, business rules, analytics, reports and UI |
+
+## 🏗️ Architecture
+
+The app is split into layers. Each layer only talks to the one below it:
+
+```
+┌──────────────────────────────┐
+│  app.py  +  ui/              │  Streamlit pages, charts, CSS   (presentation)
+├──────────────────────────────┤
+│  expense.py   analytics.py   │  validation & business rules,   (logic)
+│  report.py                   │  pandas calculations, reports
+├──────────────────────────────┤
+│  database.py                 │  the ONLY module that writes SQL (data access)
+├──────────────────────────────┤
+│  data/expenses.db  (SQLite)  │                                  (storage)
+└──────────────────────────────┘
+```
+
+```
+FirstProject/
+├── app.py                 # Entry point: page config + navigation
+├── config.py              # Constants: categories, payment methods, currency, DB path
+├── database.py            # SQLite schema + CRUD with parameterised queries
+├── expense.py             # Expense model, validation, ExpenseManager service
+├── analytics.py           # Pure pandas analytics functions
+├── report.py              # HTML / CSV report generation
+├── sample_data.py         # Generates fake demo data
+├── ui/
+│   ├── components.py      # Reusable widgets: KPI cards, forms, filters, formatting
+│   ├── charts.py          # Plotly figure builders
+│   ├── styles.py          # Custom responsive CSS
+│   ├── navigation.py      # Page registry
+│   └── views/             # One module per page
+│       ├── dashboard.py  add_expense.py  transactions.py
+│       └── analytics_view.py  reports.py  settings.py
+├── tests/                 # Pytest suite (uses temporary databases)
+├── assets/                # Logo and README screenshots
+├── data/                  # Your local database lives here (git-ignored)
+├── .streamlit/config.toml # Light/dark theme configuration
+├── requirements.txt
+└── pyproject.toml         # Project metadata + pytest settings
+```
+
+### Database schema
+
+```sql
+CREATE TABLE expenses (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    amount          REAL    NOT NULL CHECK (amount > 0),
+    category        TEXT    NOT NULL,
+    description     TEXT    NOT NULL,
+    notes           TEXT    NOT NULL DEFAULT '',
+    expense_date    TEXT    NOT NULL,          -- ISO date: YYYY-MM-DD
+    payment_method  TEXT    NOT NULL,
+    created_at      TEXT    NOT NULL,          -- ISO timestamp
+    updated_at      TEXT    NOT NULL
+);
+
+CREATE TABLE categories (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    is_default  INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT    NOT NULL
+);
+```
+
+Every query uses `?` placeholders, so user input is never mixed into SQL text.
+This protects against SQL injection, and a test checks it.
+
+## 🚀 Installation
+
+**Prerequisites:** Python 3.11 or newer, and Git.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/<your-username>/smart-expense-tracker.git
+cd smart-expense-tracker
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+```
+
+## ▶️ Running the app
+
+```bash
+streamlit run app.py
+```
+
+The app opens at <http://localhost:8501>. On first launch the database
+`data/expenses.db` is created automatically.
+
+**Want to explore with demo data?** Go to **Settings → Load sample data**
+to add about six months of fake expenses. You can remove them later from
+**Settings → Danger zone**.
+
+To open the app on your phone, make sure the phone is on the same Wi-Fi
+network and visit the *Network URL* that Streamlit prints in the terminal.
+
+### Configuration (optional)
+
+| Environment variable | Default | Purpose |
+|---|---|---|
+| `EXPENSE_DB_PATH` | `data/expenses.db` | Use a different database file |
+| `EXPENSE_CURRENCY` | `₹` | Currency symbol shown in the UI |
+
+## 🧪 Running tests
+
+```bash
+pytest
+```
+
+The suite has **77 tests**:
+
+| File | Covers |
+|---|---|
+| `tests/test_database.py` | Schema, CRUD, filtering, sorting, SQL-injection safety, constraints, persistence across restarts |
+| `tests/test_expense.py` | Validation rules (invalid and negative amounts, dates, text), CRUD through the service layer, categories |
+| `tests/test_analytics.py` | Every analytics calculation, including empty-data edge cases and CSV export |
+| `tests/test_report.py` | HTML report (including escaping of user text) and CSV summary |
+| `tests/test_app.py` | Every page renders (empty and with data), the add-expense form, validation messages, search, settings |
+
+Every test uses a **temporary database** (pytest's `tmp_path`), so running the
+tests never touches your real data.
+
+## 🔒 Privacy
+
+Your expenses stay on your own computer in `data/expenses.db`. That file, any
+other `*.db` file and exported CSVs are listed in `.gitignore`, so they are
+never committed to Git.
+
+## 🔮 Future improvements
+
+- User accounts and authentication for multi-user deployments
+- Monthly budgets per category, with alerts when nearing a limit
+- Recurring expenses (rent, subscriptions) added automatically
+- Import from CSV and bank statements
+- Receipt photo upload
+- Multi-currency support with exchange rates
+- Native PDF export
+- Deployment to Streamlit Community Cloud with a hosted database
+
+## 📄 License
+
+Released under the MIT License. See [LICENSE](LICENSE).
