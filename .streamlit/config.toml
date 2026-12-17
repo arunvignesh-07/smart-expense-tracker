@@ -1,0 +1,36 @@
+# Streamlit configuration — https://docs.streamlit.io/develop/api-reference/configuration/config.toml
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+
+# Users can switch between these in the app menu (⋮ → Settings → Theme).
+[theme.light]
+primaryColor = "#257de0"
+backgroundColor = "#f7f8fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#191919"
+borderColor = "#e3e6eb"
+
+[theme.light.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f5f8"
+
+[theme.dark]
+primaryColor = "#338ced"
+backgroundColor = "#121417"
+secondaryBackgroundColor = "#1c1f24"
+textColor = "#efefef"
+borderColor = "#2c3037"
+
+[theme.dark.sidebar]
+backgroundColor = "#17191d"
+secondaryBackgroundColor = "#22262c"
