@@ -1,5 +1,12 @@
 # 💸 Smart Expense Tracker
 
+[![CI](https://github.com/arunvignesh-07/smart-expense-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/arunvignesh-07/smart-expense-tracker/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+[![Code style: Ruff](https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 A responsive personal-finance web app for recording, managing, analysing and
 visualising your expenses. It is built with **Python**, **Streamlit**,
 **SQLite**, **Pandas** and **Plotly**. It works on desktops, laptops, tablets
@@ -90,7 +97,9 @@ FirstProject/
 ├── assets/                # Logo and README screenshots
 ├── data/                  # Your local database lives here (git-ignored)
 ├── .streamlit/config.toml # Light/dark theme configuration
-├── requirements.txt
+├── .github/               # CI workflow, issue & PR templates
+├── requirements.txt       # Runtime + test dependencies
+├── requirements-dev.txt   # Adds development tools (Ruff)
 └── pyproject.toml         # Project metadata + pytest settings
 ```
 
@@ -126,7 +135,7 @@ This protects against SQL injection, and a test checks it.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/smart-expense-tracker.git
+git clone https://github.com/arunvignesh-07/smart-expense-tracker.git
 cd smart-expense-tracker
 
 # 2. Create and activate a virtual environment
@@ -181,6 +190,19 @@ The suite has **77 tests**:
 
 Every test uses a **temporary database** (pytest's `tmp_path`), so running the
 tests never touches your real data.
+
+## 🛠️ Development
+
+```bash
+pip install -r requirements-dev.txt   # adds the Ruff linter
+ruff check .                          # lint
+ruff format .                         # auto-format
+pytest                                # run tests
+```
+
+Every push and pull request runs linting and the test suite on GitHub Actions
+(Python 3.11–3.14 on Linux, plus Windows). See [CONTRIBUTING.md](CONTRIBUTING.md)
+for guidelines and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## 🔒 Privacy
 
