@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Smart Expense Tracker</title>
+    <meta name="description" content="Track, analyse and visualise your personal expenses. Your data stays on your device." />
+    <meta name="theme-color" content="#2f84e6" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="icons/favicon-48.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Expenses" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@__STLITE_VERSION__/build/stlite.css" />
+    <style>
+      html, body { margin: 0; height: 100%; }
+      #splash {
+        position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 14px; padding: 24px;
+        background: #f7f8fa; color: #191919; text-align: center;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        transition: opacity 0.4s ease;
+      }
+      #splash img { width: 84px; height: 84px; }
+      #splash h1 { font-size: 1.35rem; margin: 6px 0 0; }
+      #splash p { margin: 0; color: #666; font-size: 0.95rem; max-width: 340px; line-height: 1.45; }
+      #splash .bar { width: 180px; height: 4px; border-radius: 4px; background: #e3e6eb; overflow: hidden; }
+      #splash .bar::after {
+        content: ""; display: block; width: 40%; height: 100%; background: #2f84e6;
+        border-radius: 4px; animation: slide 1.1s ease-in-out infinite;
+      }
+      @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-color-scheme: dark) {
+        #splash { background: #121417; color: #efefef; }
+        #splash p { color: #9c9c9c; }
+        #splash .bar { background: #2c3037; }
+      }
+      #splash.hidden { opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="splash" role="status" aria-live="polite">
+      <img src="icons/icon-192.png" alt="" />
+      <h1>Smart Expense Tracker</h1>
+      <div class="bar"></div>
+      <p id="splash-text">Starting… The first launch downloads the app (about 30&nbsp;MB) and can take up to a minute. After that it opens quickly, even offline.</p>
+    </div>
+    <div id="root"></div>
+
+    <script type="module">
+      import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@__STLITE_VERSION__/build/stlite.js";
+
+      const config = __MOUNT_CONFIG__;
+      mount(config, document.getElementById("root"));
+
+      // Hide the splash screen once the Streamlit app has drawn its first page.
+      const splash = document.getElementById("splash");
+      const hideSplash = () => {
+        splash.classList.add("hidden");
+        setTimeout(() => splash.remove(), 500);
+      };
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('[data-testid="stMainBlockContainer"] [data-testid="stElementContainer"]')) {
+          observer.disconnect();
+          hideSplash();
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      // Ask the browser not to evict our stored data under storage pressure.
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+      // Register the service worker (enables install + offline use).
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch((err) => console.warn("SW registration failed", err));
+      }
+    </script>
+  </body>
+</html>
