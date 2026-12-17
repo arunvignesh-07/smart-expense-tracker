@@ -236,10 +236,11 @@ jobs:
             mkdir -p android-smoke
             adb install -r SmartExpenseTracker-*-Android.apk
             adb shell am start -W -n io.github.arunvignesh07.smartexpensetracker/.MainActivity
-            ok=0; for i in $(seq 1 60); do sleep 5; adb exec-out uiautomator dump /dev/tty > android-smoke/ui.xml 2>/dev/null || true; if grep -q "Your spending at a glance" android-smoke/ui.xml; then ok=1; echo "Dashboard rendered after $((i * 5))s"; break; fi; done
+            # Each line runs in its own shell, so the result is passed on through a file.
+            for i in $(seq 1 60); do sleep 5; adb exec-out uiautomator dump /dev/tty > android-smoke/ui.xml 2>/dev/null || true; if grep -q "Your spending at a glance" android-smoke/ui.xml; then touch android-smoke/rendered; echo "Dashboard rendered after $((i * 5))s"; break; fi; done
             adb exec-out screencap -p > android-smoke/dashboard.png
             adb logcat -d -s Capacitor/Console:* chromium:* > android-smoke/logcat.txt || true
-            test "$ok" = 1 || (echo "Dashboard did not render" && tail -40 android-smoke/logcat.txt && exit 1)
+            test -f android-smoke/rendered || (echo "Dashboard did not render" && tail -40 android-smoke/logcat.txt && exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
