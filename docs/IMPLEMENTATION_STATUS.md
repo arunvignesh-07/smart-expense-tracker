@@ -386,7 +386,9 @@ Audit: [V2_AUDIT.md](V2_AUDIT.md). Last updated: 2026-12-24.
     identical, no internet).
   - **Android:** APK built (debug-signed: no release key, as known); emulator (API 35) showed
     the V2 dashboard with the top bar and bottom navigation after 75 s; no errors in logcat.
-  - Linux passed; macOS (out of scope, kept per the CI rule) waited for a runner.
+  - Linux passed. macOS (out of scope, kept per the CI rule) never got a runner (GitHub macOS
+    capacity) and was cancelled after 15 min with no steps run, so the run as a whole is
+    marked failed. The publish job was skipped; v1.2.0 is still the latest release.
   - All build artifacts were deleted from the run after review (public repository; the
     debug-signed V2 APK must not stay downloadable).
 - **Android page in a phone-sized browser** (Edge, 390 px, touch, IndexedDB storage like
