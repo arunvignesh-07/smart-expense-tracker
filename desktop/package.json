@@ -9,7 +9,7 @@
   "private": true,
   "main": "./build/electron/main.js",
   "scripts": {
-    "dump": "dump-stlite-desktop-artifacts",
+    "dump": "dump-stlite-desktop-artifacts && python ../scripts/brand_desktop.py",
     "serve": "cross-env NODE_ENV=production electron .",
     "app:dir": "electron-builder --dir",
     "app:dist": "electron-builder --publish never",

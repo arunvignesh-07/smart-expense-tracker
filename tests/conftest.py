@@ -17,6 +17,16 @@ from database import Database
 from expense import ExpenseManager, rows_to_dataframe
 
 
+@pytest.fixture(autouse=True)
+def _isolate_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Point every test at a temporary data folder.
+
+    Code that reads ``settings.json`` (or opens the default database) then
+    never sees the developer's real ``data/`` folder.
+    """
+    monkeypatch.setenv("EXPENSE_DB_PATH", str(tmp_path / "isolated" / "expenses.db"))
+
+
 @pytest.fixture
 def db(tmp_path: Path) -> Database:
     return Database(tmp_path / "test_expenses.db")

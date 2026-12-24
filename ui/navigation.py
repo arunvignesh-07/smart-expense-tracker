@@ -9,7 +9,15 @@ _pages: dict[str, st.Page] = {}
 
 def build_pages() -> dict[str, st.Page]:
     # Imported here to avoid circular imports (views import this module).
-    from ui.views import add_expense, analytics_view, dashboard, reports, settings, transactions
+    from ui.views import (
+        add_expense,
+        analytics_view,
+        categories,
+        dashboard,
+        reports,
+        settings,
+        transactions,
+    )
 
     _pages.update(
         {
@@ -25,6 +33,9 @@ def build_pages() -> dict[str, st.Page]:
                 title="Add Expense",
                 icon=":material/add_circle:",
                 url_path="add",
+                # Reached through the "Add expense" action at the top right (spec §2.1),
+                # so it isn't listed in the sidebar.
+                visibility="hidden",
             ),
             "transactions": st.Page(
                 transactions.render,
@@ -40,6 +51,12 @@ def build_pages() -> dict[str, st.Page]:
             ),
             "reports": st.Page(
                 reports.render, title="Reports", icon=":material/description:", url_path="reports"
+            ),
+            "categories": st.Page(
+                categories.render,
+                title="Categories",
+                icon=":material/category:",
+                url_path="categories",
             ),
             "settings": st.Page(
                 settings.render, title="Settings", icon=":material/settings:", url_path="settings"

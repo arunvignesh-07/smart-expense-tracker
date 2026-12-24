@@ -4,7 +4,9 @@
 gatherUsageStats = false
 
 [client]
-toolbarMode = "minimal"
+# "viewer" shows the ⋮ menu with the System / Light / Dark theme switcher, the only way
+# to change the theme. ("minimal" hides the menu entirely when no custom items exist.)
+toolbarMode = "viewer"
 
 [theme]
 baseRadius = "0.6rem"

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import streamlit as st
 
+import storage
+from database import DatabaseError
 from expense import ValidationError
 from ui.components import (
     expense_form_fields,
@@ -39,6 +41,8 @@ def render() -> None:
                 manager.add_expense(**values)
             except ValidationError as exc:
                 st.error(str(exc), icon=":material/error:")
+            except DatabaseError as exc:  # e.g. storage full; the form keeps its values
+                st.error(storage.save_failure_message(exc), icon=":material/error:")
             else:
                 st.session_state["add_form_version"] = form_version + 1
                 flash(

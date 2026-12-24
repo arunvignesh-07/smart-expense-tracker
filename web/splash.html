@@ -1,0 +1,191 @@
+<!-- Branded startup splash (spec §6). Shared by the web/Android page (web/index.html, via
+     scripts/build_web.py) and the Windows app (scripts/brand_desktop.py). Progress comes only
+     from the runtime's real startup events; nothing here is timed or simulated. -->
+<style id="sp-style">
+  #sp {
+    position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center;
+    color: #e8ecf8; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background:
+      radial-gradient(60vmax 45vmax at 12% 8%, rgba(124, 58, 237, 0.28), transparent 60%),
+      radial-gradient(55vmax 40vmax at 92% 95%, rgba(6, 182, 212, 0.20), transparent 60%),
+      radial-gradient(50vmax 40vmax at 85% 10%, rgba(37, 99, 235, 0.22), transparent 60%),
+      #0b1024;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #sp.sp-done { opacity: 0; transform: scale(1.02); pointer-events: none; }
+  #sp .sp-mark { position: relative; width: 112px; height: 112px; margin-bottom: 6px;
+    animation: sp-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  #sp .sp-mark::before {
+    content: ""; position: absolute; inset: -22px; border-radius: 50%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(124, 58, 237, 0.55), rgba(37, 99, 235, 0.25) 55%, transparent);
+    filter: blur(6px); animation: sp-glow 2.8s ease-in-out 0.7s infinite alternate;
+  }
+  #sp .sp-mark svg { width: 100%; height: 100%; display: block; }
+  #sp .sp-bar { transform-box: fill-box; transform-origin: 50% 100%;
+    animation: sp-grow 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  #sp .sp-bar:nth-of-type(2) { animation-delay: 0.55s; }
+  #sp .sp-bar:nth-of-type(3) { animation-delay: 0.7s; }
+  #sp .sp-bar:nth-of-type(4) { animation-delay: 0.85s; }
+  #sp h1 { margin: 0; font-size: 1.65rem; font-weight: 700; letter-spacing: 0.01em;
+    background: linear-gradient(90deg, #c4b5fd, #93c5fd 55%, #67e8f9);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sp-rise 0.6s ease 0.45s both; }
+  #sp .sp-tagline { margin: 0; color: #a9b3cf; font-size: 0.98rem; animation: sp-rise 0.6s ease 0.65s both; }
+  #sp .sp-track { width: min(240px, 70vw); height: 5px; margin-top: 22px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.1); overflow: hidden; animation: sp-rise 0.5s ease 0.8s both; }
+  #sp .sp-fill { width: 0; height: 100%; border-radius: 5px; transition: width 0.5s ease;
+    background: linear-gradient(90deg, #7c3aed, #2563eb, #06b6d4, #7c3aed) 0 0 / 300% 100%;
+    animation: sp-flow 2.2s linear infinite; }
+  #sp .sp-status { min-height: 1.3em; margin: 4px 0 0; color: #8f9ab8; font-size: 0.85rem; }
+  #sp .sp-hint { margin: 0; max-width: 340px; color: #77819e; font-size: 0.8rem; line-height: 1.45; }
+  #sp .sp-hint:empty { display: none; }
+  #sp .sp-error { display: none; max-width: 380px; margin-top: 18px; }
+  #sp.sp-failed .sp-error { display: block; }
+  #sp.sp-failed .sp-track, #sp.sp-failed .sp-status, #sp.sp-failed .sp-hint { display: none; }
+  #sp .sp-error h2 { margin: 0 0 6px; font-size: 1.05rem; color: #fca5a5; }
+  #sp .sp-error p { margin: 0 0 12px; color: #c3cbe0; font-size: 0.9rem; line-height: 1.45; }
+  #sp details { margin: 0 0 14px; text-align: left; color: #8f9ab8; font-size: 0.8rem; }
+  #sp details pre { white-space: pre-wrap; word-break: break-word; max-height: 30vh; overflow: auto;
+    padding: 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.3); }
+  #sp button { font: inherit; font-weight: 600; color: #fff; border: 0; border-radius: 10px;
+    padding: 0.55rem 1.3rem; cursor: pointer; background: linear-gradient(90deg, #7c3aed, #2563eb); }
+  #sp .sp-slow { display: none; margin-top: 12px; }
+  #sp.sp-slow-on .sp-slow { display: block; }
+  #sp .sp-slow button { background: rgba(255, 255, 255, 0.12); font-weight: 500; }
+  @keyframes sp-in { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+  @keyframes sp-glow { from { opacity: 0.55; } to { opacity: 1; } }
+  @keyframes sp-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes sp-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes sp-flow { to { background-position: 300% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #sp, #sp * { animation: none !important; transition: none !important; }
+  }
+</style>
+<div id="sp" role="status" aria-live="polite" aria-label="Smart Expense is starting">
+  <div class="sp-mark" aria-hidden="true">
+    <svg viewBox="0 0 128 128">
+      <defs>
+        <linearGradient id="sp-body" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/>
+        </linearGradient>
+        <linearGradient id="sp-card" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#93c5fd"/>
+        </linearGradient>
+        <linearGradient id="sp-tab" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5b21b6"/><stop offset="1" stop-color="#1d4ed8"/>
+        </linearGradient>
+      </defs>
+      <rect x="26" y="12" width="72" height="42" rx="8" fill="url(#sp-card)" transform="rotate(-10 62 33)"/>
+      <rect x="8" y="34" width="104" height="80" rx="16" fill="url(#sp-body)"/>
+      <rect x="90" y="58" width="30" height="30" rx="10" fill="url(#sp-tab)"/>
+      <circle cx="103" cy="73" r="5" fill="#fff"/>
+      <path d="M33 76 L33 60 A16 16 0 1 0 49 76 Z" fill="#fff"/>
+      <path d="M36 73 L36 57 A16 16 0 0 1 52 73 Z" fill="#ddd6fe"/>
+      <rect class="sp-bar" x="56" y="82" width="7" height="14" rx="2" fill="#fff"/>
+      <rect class="sp-bar" x="65" y="72" width="7" height="24" rx="2" fill="#fff"/>
+      <rect class="sp-bar" x="74" y="62" width="7" height="34" rx="2" fill="#fff"/>
+    </svg>
+  </div>
+  <h1>Smart Expense</h1>
+  <p class="sp-tagline">Take control of your money.</p>
+  <div class="sp-track" role="progressbar" aria-label="Starting" aria-valuemin="0" aria-valuemax="100">
+    <div class="sp-fill"></div>
+  </div>
+  <p class="sp-status" id="sp-status">Starting…</p>
+  <p class="sp-hint">__SPLASH_TEXT__</p>
+  <div class="sp-slow">
+    <p class="sp-hint">This is taking longer than usual.</p>
+    <button type="button" data-sp-retry>Restart</button>
+  </div>
+  <div class="sp-error" role="alert">
+    <h2>Smart Expense couldn't start</h2>
+    <p>Something went wrong while the app was starting. Your saved data isn't changed by this.
+      Try again, and if it keeps happening, restart your device.</p>
+    <details><summary>Technical details</summary><pre id="sp-error-detail"></pre></details>
+    <button type="button" data-sp-retry>Try again</button>
+  </div>
+</div>
+<script>
+  (() => {
+    // Real startup stages, in order. Each runtime message moves the bar to its stage; unknown
+    // messages leave it where it is, so it never runs ahead of the actual startup.
+    const STAGES = [
+      [/pyodide/i, "Starting the app engine"],
+      [/unpack|mount|idbfs|indexeddb|file ?system|archive/i, "Preparing your files"],
+      [/install|package|requirement/i, "Loading charts and reports"],
+      [/streamlit|boot|server|asgi|config|logger/i, "Starting Smart Expense"],
+    ];
+    const TOTAL = STAGES.length + 1; // + "opening your dashboard" once the runtime has loaded
+    const SLOW_MS = 90000;
+    const el = document.getElementById("sp");
+    const fill = el.querySelector(".sp-fill");
+    const track = el.querySelector(".sp-track");
+    const status = document.getElementById("sp-status");
+    let stage = 0;
+    let state = "loading"; // loading | finished | failed | done
+    let eventsConnected = false; // true once a runtime forwards its startup events
+
+    const show = (n, label) => {
+      if (n <= stage) return;
+      stage = n;
+      const pct = Math.round((stage / (TOTAL + 1)) * 100);
+      fill.style.width = pct + "%";
+      track.setAttribute("aria-valuenow", String(pct));
+      status.textContent = label;
+    };
+    const progress = (message) => {
+      if (state !== "loading") return;
+      console.info("[startup]", message); // keep the technical detail for developers
+      for (let i = 0; i < STAGES.length; i++) {
+        if (STAGES[i][0].test(String(message))) show(i + 1, STAGES[i][1]);
+      }
+    };
+    const finished = () => {
+      if (state !== "loading") return;
+      state = "finished";
+      show(TOTAL, "Opening your dashboard");
+      check();
+    };
+    const error = (err) => {
+      if (state === "done") return;
+      state = "failed";
+      console.error("[startup] failed", err);
+      const detail = err && (err.stack || err.message) ? err.stack || err.message : String(err);
+      document.getElementById("sp-error-detail").textContent = detail;
+      el.classList.add("sp-failed");
+    };
+    const hide = () => {
+      if (state === "done" || state === "failed") return;
+      state = "done";
+      fill.style.width = "100%";
+      el.classList.add("sp-done");
+      setTimeout(() => el.remove(), 500);
+    };
+    el.querySelectorAll("[data-sp-retry]").forEach((b) => b.addEventListener("click", () => location.reload()));
+
+    // The dashboard is ready when Streamlit has drawn the page itself: its loading skeleton is
+    // gone and the page title (every page starts with one) or a message from the app, such as
+    // a startup error, is on screen. Empty placeholders and the skeleton appear long before
+    // that, so they don't count. When the runtime's events are connected, it must also have
+    // finished loading.
+    const MAIN = '[data-testid="stMainBlockContainer"]';
+    const drawn = () =>
+      !document.querySelector('[data-testid="stAppSkeleton"]') &&
+      !!document.querySelector(
+        `${MAIN} h1, ${MAIN} [data-testid="stAlert"], ${MAIN} [data-testid="stException"]`,
+      );
+    const observer = new MutationObserver(() => check());
+    function check() {
+      if ((state === "finished" || (state === "loading" && !eventsConnected)) && drawn()) {
+        observer.disconnect();
+        hide();
+      }
+    }
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(() => { if (state === "loading" || state === "finished") el.classList.add("sp-slow-on"); }, SLOW_MS);
+
+    const connect = () => { eventsConnected = true; };
+    window.smartExpenseSplash = { connect, progress, finished, error };
+  })();
+</script>

@@ -35,3 +35,15 @@ def test_db_path_default_and_override(monkeypatch, tmp_path):
     custom = tmp_path / "mine.db"
     monkeypatch.setenv("EXPENSE_DB_PATH", str(custom))
     assert config.get_db_path() == custom
+
+
+def test_app_version_matches_packaging_files():
+    import json
+    import tomllib
+
+    root = Path(config.__file__).parent
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["project"]["version"] == config.APP_VERSION
+    for package in ("desktop/package.json", "mobile/package.json"):
+        data = json.loads((root / package).read_text(encoding="utf-8"))
+        assert data["version"] == config.APP_VERSION, package

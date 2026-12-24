@@ -12,6 +12,11 @@ import sys
 from pathlib import Path
 
 APP_NAME = "Smart Expense Tracker"
+APP_DEVELOPER = "Arunvignesh R S"
+
+# Keep in step with pyproject.toml, desktop/package.json and mobile/package.json
+# (tests/test_config.py checks this).
+APP_VERSION = "1.2.0"
 
 # True when running inside a web browser (the installable app, via Pyodide).
 IS_BROWSER = sys.platform == "emscripten"
@@ -60,6 +65,14 @@ def get_db_path() -> Path:
 
 
 CURRENCY_SYMBOL = os.environ.get("EXPENSE_CURRENCY", "₹")
+
+# Storage warnings (spec §4.1). The Windows and Android apps can't measure the
+# device's free space, so usage is measured against a fixed budget for the
+# app's own files and is always labelled as an app budget, never device storage.
+STORAGE_BUDGET_BYTES = 200 * 1024 * 1024  # 200 MB
+STORAGE_WARNING_PCT = 75.0  # warning from 75 % ...
+STORAGE_CRITICAL_PCT = 90.0  # ... critical from 90 %
+STORAGE_RECOVERY_PCT = 70.0  # a warning clears only below 70 %
 
 DEFAULT_CATEGORIES: tuple[str, ...] = (
     "Food",
