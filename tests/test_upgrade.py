@@ -150,3 +150,15 @@ def test_v2_preferences_live_outside_the_database(v12_db) -> None:
     assert preferences.load().accent == "Teal"
     assert check_database_file(v12_db).fingerprint == before
     assert check_database_file(v12_db).ok
+
+
+def test_categories_in_use_by_v1_2_expenses_cannot_be_removed(v12_db) -> None:
+    from expense import ExpenseManager, ValidationError
+
+    before = check_database_file(v12_db).fingerprint
+    manager = ExpenseManager(Database(v12_db))
+    with pytest.raises(ValidationError, match="used by 1 expense"):
+        manager.delete_category("Pets")  # the v1.2 custom category, used by the vet visit
+    with pytest.raises(ValidationError):
+        manager.delete_category("Food")  # default category, used by many expenses
+    assert check_database_file(v12_db).fingerprint == before

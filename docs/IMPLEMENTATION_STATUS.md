@@ -17,7 +17,7 @@ Audit: [V2_AUDIT.md](V2_AUDIT.md). Last updated: 2026-12-24.
 | 8 | Mobile top bar, bottom nav, logo drawer | ✅ Done (see Phase 8 notes) |
 | 9 | Concept 2 Wallet + Analytics logo | ✅ Done (see Phase 9 notes) |
 | 10 | Branded splash screen | ✅ Done (see Phase 10 notes) |
-| 11–12 | Cross-platform testing, data-preservation verification | 🔄 In progress (CI run pending) |
+| 11–12 | Cross-platform testing, data-preservation verification | ✅ Done (see Phases 11–12 notes) |
 
 ## Phase 2 notes: Settings (2026-12-24)
 - **Sections** (`ui/views/settings.py`): Settings now has a section switcher (`segmented_control`, key `settings_section`).
@@ -355,14 +355,14 @@ Audit: [V2_AUDIT.md](V2_AUDIT.md). Last updated: 2026-12-24.
     That page held older (v1.2) app files from the last dump; a fresh dump refreshes them.
 - **Tests:** `tests/test_splash.py` (13) and 2 more in `tests/test_branding.py`. 268 pass, ruff clean.
 
-## Phases 11–12 notes: testing and data preservation (2026-12-24, in progress)
+## Phases 11–12 notes: testing and data preservation (2026-12-24)
 - **v1.2 fixture:** `tests/fixtures/v1_2_0_expenses.db`, made by the v1.2.0 code itself
   (`git archive main`): 112 expenses (sample data, custom "Pets" category, Unicode notes, a
   0.01 amount), 9 categories, `user_version` 0. Tests only ever copy it.
-- **`tests/test_upgrade.py` (8):** every V2 page and Settings section, and the whole app, open
+- **`tests/test_upgrade.py` (9):** every V2 page and Settings section, and the whole app, open
   the v1.2 database without changing a row (fingerprint); storage figures; backup → restore
   round trip; reset keeps categories and `settings.json` and its safety backup undoes it;
-  preferences stay outside the database.
+  preferences stay outside the database; categories used by v1.2 expenses can't be removed.
 - **Windows smoke test (`tests/e2e/smoke_desktop.py`), rewritten for V2:** starts the packaged
   app on a copy of the v1.2 database in a temporary `--user-data-dir`; checks the splash hands
   over with no startup toasts and the window title; v1.2 data shown (112); adds an expense
@@ -378,9 +378,49 @@ Audit: [V2_AUDIT.md](V2_AUDIT.md). Last updated: 2026-12-24.
   scaling); from 641 to 768 px Streamlit overlays the sidebar, which stayed open after
   navigating. The auto-close script now closes the sidebar whenever it overlays the page
   (measured at click time), not only at ≤ 640 px.
-- **CI run:** the release workflow, run manually (`workflow_dispatch`) on `feature/v2-upgrade`,
-  builds and tests without publishing (the publish job runs only for `v*` tags). Its
-  artifacts are deleted after review because the repository is public.
+- **CI run 51633948189** (release workflow, `workflow_dispatch` on `feature/v2-upgrade` at
+  6858faf; nothing published: the publish job only runs for `v*` tags):
+  - Lint + 276 unit tests: passed.
+  - **Windows:** fresh `npm run dump` ran `brand_desktop.py` ("Added the startup splash");
+    packaged `.exe` smoke test **PASSED** (every step above, ready in ~17 s, v1.2 records
+    identical, no internet).
+  - **Android:** APK built (debug-signed: no release key, as known); emulator (API 35) showed
+    the V2 dashboard with the top bar and bottom navigation after 75 s; no errors in logcat.
+  - Linux passed; macOS (out of scope, kept per the CI rule) waited for a runner.
+  - All build artifacts were deleted from the run after review (public repository; the
+    debug-signed V2 APK must not stay downloadable).
+- **Android page in a phone-sized browser** (Edge, 390 px, touch, IndexedDB storage like
+  the Android WebView; scratch build of `build_mobile`): **PASSED**. Bottom nav (4 items);
+  "Add a backup file" with the v1.2 database, then restore (112); + Add (113); save a
+  preference; reopen the app: 113 expenses and the preference kept (**`settings.json`
+  persists on IndexedDB**, answering the open question in the browser; still to confirm on a
+  device); reset and restore the pre-reset backup (113); logo opens the drawer, Categories
+  (shows v1.2 "Pets") opens and the drawer closes; no exceptions.
+
+### Acceptance checklist (spec §10)
+| Item | Status |
+|---|---|
+| Windows / Android supported | ✅ Both built and smoke-tested in CI |
+| iOS, macOS, Linux, web out of scope | ⚠️ macOS/Linux/web builds still exist (CI rule: separate review to remove) |
+| Collapsible desktop sidebar; top-right Add | ✅ |
+| Mobile logo drawer, top-right Add, 4-item bottom nav | ✅ |
+| Drawer: financial sections and account actions | ⚠️ Only real destinations; Budgets etc. deferred, Profile/Logout excluded |
+| No Help / Support / Feedback | ✅ |
+| Settings grouped; customization works and persists | ✅ |
+| Financial Preferences separate from customization | ⏸ Deferred (currency, budget cycle, payment method) |
+| Category management safe with existing references | ✅ In-use and default categories can't be removed |
+| Export, backup and restore | ✅ CSV export, verified backups, restore (Windows disk, IndexedDB) |
+| Reset: typed + final confirmation; keeps preferences | ✅ |
+| Storage figures measured; thresholds; locations; no duplicates; recovery; cleanup; save failures | ✅ Unit and UI tests; not driven to 75 % in a packaged app |
+| Concept 2 logo used consistently | ✅ App, icons, splash (Android launcher icon look unverified on device) |
+| No technical startup text; splash follows real init; retry; reduced motion; dashboard only when ready | ✅ |
+
+### Still open (needs a device or an owner decision)
+- **Real Android device:** IndexedDB persistence across a full app restart, launcher icon and
+  Android 12+ launch screen look, file picker and share sheet for backups.
+- **Android updates:** v1.2.0 installs can't update in place (debug key). The release key and
+  the v1.2 users' backup-and-reinstall notice are still required before any V2 Android release.
+- **Storage warnings in a packaged app** at real 75 %/90 % levels (only lowered-budget checks).
 
 ## Current constraints
 - Supported targets: Windows and Android only. CI and other build configs stay untouched pending review.
@@ -407,5 +447,5 @@ Audit: [V2_AUDIT.md](V2_AUDIT.md). Last updated: 2026-12-24.
 - [ ] Android release keystore and secrets (owner action), then make CI fail without them
 
 ## Open questions to verify during implementation
-- Android: does stlite persist IDBFS writes to `settings.json` without an explicit sync? (Assumed yes, as it does for `expenses.db`.)
+- Android: does stlite persist IDBFS writes to `settings.json` without an explicit sync? **Yes in a browser** (Phases 11–12: kept after reopening the app); still to confirm in the Android WebView after a full restart.
 - Windows: does the Portable `.exe` use the same `%APPDATA%` folder as the installed app? (Assumed.)
