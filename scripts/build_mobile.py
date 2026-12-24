@@ -42,7 +42,7 @@ SNAPSHOT = "site-packages-snapshot.tar.gz"
 # the app intact), so the archive is shipped under a neutral name. The format
 # is passed to Pyodide explicitly, so the extension does not matter.
 SNAPSHOT_ASSET = "python-packages.bin"
-SPLASH = "Starting… This takes a few seconds."
+SPLASH = ""  # the splash shows real startup stages; no extra hint needed offline
 
 
 def _streamlit_version_in_snapshot(snapshot: Path) -> str:

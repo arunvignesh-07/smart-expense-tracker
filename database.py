@@ -11,9 +11,11 @@ receives clean values and only adds database-level safety nets
 
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -51,6 +53,90 @@ CREATE INDEX IF NOT EXISTS idx_expenses_category ON expenses (category);
 
 class DatabaseError(Exception):
     """Raised when a database operation fails."""
+
+
+@dataclass(frozen=True)
+class DatabaseFileCheck:
+    """Result of inspecting a database file without modifying it."""
+
+    ok: bool
+    expenses: int = 0
+    categories: int = 0
+    error: str = ""
+    fingerprint: str = ""  # SHA-256 of every row; equal fingerprints = identical data
+
+
+def _connect_readonly(path: Path) -> sqlite3.Connection:
+    """Open an existing database read-only; never creates or changes the file."""
+    if not Path(path).is_file():
+        raise DatabaseError(f"No database file at {path}")
+    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+
+
+# The schema this version of the app reads and writes. ``PRAGMA user_version``
+# is 0 because versioned migrations don't exist yet; a file with a higher
+# version comes from a newer app and is refused rather than guessed at.
+SCHEMA_VERSION = 0
+EXPECTED_COLUMNS = {
+    "expenses": {
+        "id",
+        "amount",
+        "category",
+        "description",
+        "notes",
+        "expense_date",
+        "payment_method",
+        "created_at",
+        "updated_at",
+    },
+    "categories": {"id", "name", "is_default", "created_at"},
+}
+
+
+def _schema_problem(conn: sqlite3.Connection) -> str:
+    """Why this database doesn't match the app's schema ('' if it does)."""
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version > SCHEMA_VERSION:
+        return f"it comes from a newer version of the app (data format {version})"
+    for table, expected in EXPECTED_COLUMNS.items():
+        # Table names come from the fixed dict above, never from user input.
+        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if not columns:
+            return f"it has no '{table}' table, so it isn't a Smart Expense Tracker database"
+        if columns != expected:
+            return f"its '{table}' table has an unexpected layout"
+    return ""
+
+
+def check_database_file(path: str | Path) -> DatabaseFileCheck:
+    """Check integrity, schema and row counts of a database file, read-only."""
+    try:
+        with closing(_connect_readonly(Path(path))) as conn:
+            result = conn.execute("PRAGMA integrity_check").fetchone()[0]
+            if result != "ok":
+                return DatabaseFileCheck(ok=False, error=f"Integrity check failed: {result}")
+            problem = _schema_problem(conn)
+            if problem:
+                return DatabaseFileCheck(ok=False, error=f"This file can't be used: {problem}.")
+            expenses = conn.execute("SELECT COUNT(*) FROM expenses").fetchone()[0]
+            categories = conn.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
+            fingerprint = _fingerprint(conn)
+    except (sqlite3.Error, DatabaseError) as exc:
+        return DatabaseFileCheck(ok=False, error=str(exc))
+    return DatabaseFileCheck(
+        ok=True, expenses=int(expenses), categories=int(categories), fingerprint=fingerprint
+    )
+
+
+def _fingerprint(conn: sqlite3.Connection) -> str:
+    """Hash every row of both tables in a fixed order (by id, sorted columns)."""
+    digest = hashlib.sha256()
+    for table, columns in EXPECTED_COLUMNS.items():
+        cols = ", ".join(sorted(columns))  # fixed names from EXPECTED_COLUMNS
+        digest.update(table.encode())
+        for row in conn.execute(f"SELECT {cols} FROM {table} ORDER BY id"):
+            digest.update(repr(tuple(row)).encode())
+    return digest.hexdigest()
 
 
 def _now() -> str:
@@ -264,6 +350,41 @@ class Database:
     def count_expenses(self) -> int:
         with self.connect() as conn:
             return int(conn.execute("SELECT COUNT(*) FROM expenses").fetchone()[0])
+
+    # ------------------------------------------------------------------ #
+    # Backup
+    # ------------------------------------------------------------------ #
+    def backup_to(self, dest: str | Path) -> None:
+        """Copy the whole database into a NEW file at ``dest``.
+
+        Uses SQLite's online backup API, so the copy is a consistent snapshot
+        even while the app is open. The source is opened read-only, and an
+        existing ``dest`` is refused rather than overwritten.
+        """
+        dest = Path(dest)
+        if dest.exists():
+            raise DatabaseError(f"Backup target already exists: {dest}")
+        try:
+            with closing(_connect_readonly(self.db_path)) as src:
+                with closing(sqlite3.connect(dest)) as dst:
+                    src.backup(dst)
+        except sqlite3.Error as exc:
+            raise DatabaseError(f"Backup failed: {exc}") from exc
+
+    def restore_from(self, source: str | Path) -> None:
+        """Replace this database's contents with those of ``source``.
+
+        Uses SQLite's backup API in reverse: the copy runs inside one SQLite
+        transaction on the live database, so an error part-way leaves the
+        live database as it was. ``source`` is opened read-only. Callers must
+        verify ``source`` and take a safety backup first (see ``storage``).
+        """
+        try:
+            with closing(_connect_readonly(Path(source))) as src:
+                with closing(sqlite3.connect(self.db_path)) as dst:
+                    src.backup(dst)
+        except sqlite3.Error as exc:
+            raise DatabaseError(f"Restore failed: {exc}") from exc
 
     # ------------------------------------------------------------------ #
     # Categories

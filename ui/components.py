@@ -9,6 +9,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
+import preferences
 from config import CURRENCY_SYMBOL, PAYMENT_METHODS, get_db_path
 from database import Database
 from expense import ExpenseFilter, ExpenseManager
@@ -47,10 +48,26 @@ def show_flash() -> None:
 # Formatting
 # ---------------------------------------------------------------------- #
 def money(value: float, decimals: int | None = None) -> str:
-    """Format a number as currency, e.g. ₹1,234.50."""
+    """Format a number as currency, e.g. ₹1,23,456.50 (Indian) or ₹123,456.50.
+
+    Digit grouping follows Settings → Customization → Number format.
+    """
     if decimals is None:
         decimals = 0 if abs(value) >= 10_000 else 2
-    return f"{CURRENCY_SYMBOL}{value:,.{decimals}f}"
+    formatted = preferences.load().format_number(value, decimals)
+    if formatted.startswith("-"):
+        return f"-{CURRENCY_SYMBOL}{formatted[1:]}"
+    return f"{CURRENCY_SYMBOL}{formatted}"
+
+
+def fmt_date(value: date) -> str:
+    """A date in the user's chosen format (Settings → Customization)."""
+    return preferences.load().format_date(value)
+
+
+def date_widget_format() -> str:
+    """Date pattern for ``st.date_input`` and ``DateColumn``."""
+    return preferences.load().widget_date_format
 
 
 def change_html(pct: float | None, suffix: str = "vs last month") -> str:
@@ -104,7 +121,7 @@ def transaction_list(df: pd.DataFrame) -> None:
             '<div class="set-txn"><div class="left">'
             f'<div class="desc">{escape(str(row.description))}</div>'
             f'<div class="meta"><span class="set-chip">{escape(str(row.category))}</span>'
-            f"{row.expense_date:%d %b %Y} · {escape(str(row.payment_method))}</div>"
+            f"{fmt_date(row.expense_date)} · {escape(str(row.payment_method))}</div>"
             f'</div><div class="amt">{money(row.amount, 2)}</div></div>'
         )
     st.html(f'<div class="set-txn-list">{"".join(rows)}</div>')
@@ -121,7 +138,7 @@ def expense_table_config() -> dict:
     """Column formatting for ``st.dataframe`` views of expenses."""
     return {
         "id": st.column_config.NumberColumn("ID", width="small", format="%d"),
-        "expense_date": st.column_config.DateColumn("Date", format="DD MMM YYYY"),
+        "expense_date": st.column_config.DateColumn("Date", format=date_widget_format()),
         "description": st.column_config.TextColumn("Description"),
         "category": st.column_config.TextColumn("Category"),
         "amount": st.column_config.NumberColumn("Amount", format=f"{CURRENCY_SYMBOL}%.2f"),
@@ -171,7 +188,7 @@ def expense_form_fields(
             "Date",
             value=defaults.get("expense_date", date.today()),
             max_value=date.today(),
-            format="DD/MM/YYYY",
+            format=date_widget_format(),
             key=f"{key}_date",
         )
         method_default = defaults.get("payment_method")
@@ -242,7 +259,7 @@ def date_range_picker(key: str, default: str = "All time") -> tuple[date | None,
         "Date range",
         value=(date.today() - timedelta(days=29), date.today()),
         max_value=date.today(),
-        format="DD/MM/YYYY",
+        format=date_widget_format(),
         key=f"{key}_range",
     )
     if isinstance(picked, tuple) and len(picked) == 2:

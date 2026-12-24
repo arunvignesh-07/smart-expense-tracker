@@ -13,17 +13,34 @@ from __future__ import annotations
 import pandas as pd
 import plotly.graph_objects as go
 
+import preferences
 from config import CURRENCY_SYMBOL
 
-# Categorical slots 1 and 2 from a colour-blind-validated palette.
-PRIMARY = "#2f84e6"
+# The main series uses the user's accent colour (Settings → Customization).
+# The second series is orange, or blue when the accent itself is orange.
 SECONDARY = "#f07030"
+SECONDARY_FOR_ORANGE = "#2f84e6"
 GRID = "rgba(128,128,128,0.18)"
 MUTED = "rgba(128,128,128,0.55)"
 
 PLOTLY_CONFIG = {"displayModeBar": False, "responsive": True}
 
 _money_hover = f"{CURRENCY_SYMBOL}%{{y:,.2f}}"
+
+
+def _accent() -> str:
+    return preferences.load().accent_hex
+
+
+def _accent_alpha(alpha: float) -> str:
+    """The accent colour as ``rgba(...)`` with the given opacity."""
+    hex_ = _accent().lstrip("#")
+    r, g, b = (int(hex_[i : i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({r},{g},{b},{alpha})"
+
+
+def _secondary() -> str:
+    return SECONDARY_FOR_ORANGE if preferences.load().accent == "Orange" else SECONDARY
 
 
 def _base_layout(fig: go.Figure, height: int, show_legend: bool = False) -> go.Figure:
@@ -76,7 +93,7 @@ def horizontal_bars(df: pd.DataFrame, label_col: str, value_col: str = "total") 
             x=data[value_col],
             y=data[label_col],
             orientation="h",
-            marker_color=PRIMARY,
+            marker_color=_accent(),
             text=[f"{CURRENCY_SYMBOL}{v:,.0f}" for v in data[value_col]],
             textposition="outside",
             cliponaxis=False,
@@ -98,9 +115,9 @@ def monthly_bars(trend: pd.DataFrame, highlight_last: bool = True) -> go.Figure:
     """Spending per month as columns; the latest month is emphasised."""
     if trend.empty:
         return empty_figure()
-    colors = [PRIMARY] * len(trend)
+    colors = [_accent()] * len(trend)
     if highlight_last and len(trend) > 1:
-        colors = ["rgba(47,132,230,0.45)"] * (len(trend) - 1) + [PRIMARY]
+        colors = [_accent_alpha(0.45)] * (len(trend) - 1) + [_accent()]
     fig = go.Figure(
         go.Bar(
             x=trend["month"],
@@ -129,7 +146,7 @@ def daily_trend(daily: pd.DataFrame, rolling_days: int = 7) -> go.Figure:
             x=daily["date"],
             y=daily["total"],
             name="Daily total",
-            marker_color="rgba(47,132,230,0.55)",
+            marker_color=_accent_alpha(0.55),
             hovertemplate=f"%{{x|%a, %d %b %Y}}<br>{_money_hover}<extra>Daily</extra>",
         )
     )
@@ -139,7 +156,7 @@ def daily_trend(daily: pd.DataFrame, rolling_days: int = 7) -> go.Figure:
             y=rolling,
             name=f"{rolling_days}-day average",
             mode="lines",
-            line=dict(color=SECONDARY, width=2),
+            line=dict(color=_secondary(), width=2),
             hovertemplate=f"{_money_hover}<extra>{rolling_days}-day avg</extra>",
         )
     )
@@ -155,7 +172,7 @@ def weekday_bars(weekday: pd.DataFrame) -> go.Figure:
         go.Bar(
             x=[day[:3] for day in weekday["weekday"]],
             y=weekday["average"],
-            marker_color=PRIMARY,
+            marker_color=_accent(),
             customdata=weekday["weekday"],
             hovertemplate=f"<b>%{{customdata}}</b><br>Avg {_money_hover}<extra></extra>",
         )
@@ -168,7 +185,7 @@ def month_comparison_bars(table: pd.DataFrame, label_a: str, label_b: str) -> go
     if table.empty:
         return empty_figure()
     fig = go.Figure()
-    for label, color in ((label_a, "rgba(128,128,128,0.55)"), (label_b, PRIMARY)):
+    for label, color in ((label_a, "rgba(128,128,128,0.55)"), (label_b, _accent())):
         if label not in table:
             continue
         fig.add_trace(

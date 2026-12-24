@@ -7,6 +7,8 @@ from datetime import date
 import streamlit as st
 
 import analytics
+import storage
+from database import DatabaseError
 from expense import ValidationError
 from ui.components import (
     TABLE_COLUMNS,
@@ -15,6 +17,7 @@ from ui.components import (
     expense_table_config,
     filter_panel,
     flash,
+    fmt_date,
     get_manager,
     money,
     page_header,
@@ -40,6 +43,8 @@ def edit_dialog(expense_id: int) -> None:
             manager.update_expense(expense_id, **values)
         except ValidationError as exc:
             st.error(str(exc))
+        except DatabaseError as exc:  # e.g. storage full; the form keeps its values
+            st.error(storage.save_failure_message(exc))
         else:
             flash("Expense updated")
             st.rerun()
@@ -54,7 +59,7 @@ def delete_dialog(expense_id: int) -> None:
         return
     st.write(
         f"**{current['description']}** — {money(current['amount'], 2)} "
-        f"on {date.fromisoformat(current['expense_date']):%d %b %Y}"
+        f"on {fmt_date(date.fromisoformat(current['expense_date']))}"
     )
     st.caption("This cannot be undone.")
     c1, c2 = st.columns(2)
@@ -117,7 +122,7 @@ def render() -> None:
         with st.container(border=True):
             st.markdown(
                 f"**Selected:** {row['description']} · {money(row['amount'], 2)} · "
-                f"{row['expense_date']:%d %b %Y}"
+                f"{fmt_date(row['expense_date'])}"
             )
             c1, c2 = st.columns(2)
             if c1.button("Edit", icon=":material/edit:", width="stretch"):

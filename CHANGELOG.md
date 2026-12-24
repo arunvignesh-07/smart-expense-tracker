@@ -4,6 +4,58 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- New sidebar layout: Dashboard, Transactions, Analytics and Reports, then Financial management
+  (Categories) and Preferences (Settings). **Add expense** is now a button at the top right of every page.
+- Settings is split into sections (Customization, Categories, Data & Privacy, Storage, About),
+  and it stays on the selected section after an action.
+- Loading sample data when you already have expenses now asks for confirmation first.
+- Phone layout: a top bar (logo, **+ Add**, ⋮ menu), a bottom navigation bar (Dashboard,
+  Transactions, Analytics, Settings), and a navigation drawer that opens when you tap the logo
+  and closes after you pick a page.
+- New logo: a purple-to-blue wallet with a pie chart and rising bars, in the sidebar, the
+  phone top bar, the browser tab and the Windows and Android app icons. In dark theme the
+  app name is shown in a lighter colour.
+
+- Branded startup screen: the new logo, app name and tagline on a dark navy background, with
+  a progress bar that follows the app's real startup steps. If startup fails, it says so and
+  offers **Try again**. Animations are turned off when your device asks for reduced motion.
+
+### Fixed
+- In narrow windows (for example the Windows app with display scaling), the sidebar now closes
+  after you choose a page instead of staying over it.
+- The loading screen no longer disappears early and leaves a grey placeholder page showing
+  while the app is still starting.
+- The ⋮ menu (top right) is visible again, so you can switch between light, dark and system
+  themes. It was hidden in 1.2.0.
+
+### Added
+- About section showing the app version, how the app is running, the developer and the license.
+- Display preferences in Settings → Customization, saved on the device and kept after restarts:
+  accent colour, font size, compact mode, interface animations, dashboard layout (Default or
+  Compact), date format and number format (International or Indian grouping).
+- Settings shows which theme (light or dark) is active.
+- Categories page: manage categories and see how many expenses and how much spending each one has.
+- Choose whether the sidebar starts expanded, collapsed or automatic (Settings → Customization).
+- Settings → Storage: real storage figures (database size, expense and category counts,
+  backups, temporary files, and free disk space where it can be measured).
+- On-device backups: create a verified copy of your database, download it, or delete it.
+- Clear temporary data, which never deletes expenses, categories, preferences or backups.
+- Storage warnings against a 200 MB app storage budget: a warning at 75 % and a critical alert at 90 %.
+  They appear as a one-time alert, a dismissible Dashboard banner and in Settings → Storage.
+- If saving fails (for example, because storage is full), the app explains what happened and
+  keeps what you typed.
+- Restore from a backup (Settings → Storage). The backup is checked first, a safety backup of
+  your current data is made automatically, and the result is verified; if anything goes wrong,
+  your data is put back exactly as it was.
+- Add a backup file (.db), for example one downloaded on another device or before reinstalling.
+- Reset application (Settings → Data & Privacy): delete all expenses to start fresh. You need to type
+  DELETE ALL DATA and confirm once more. A safety backup is made first so the reset can be undone,
+  and categories, preferences and backups are kept. This replaces the old "Delete all expenses"
+  option, which made no safety backup.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

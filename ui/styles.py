@@ -3,11 +3,15 @@
 Colours are mostly semi-transparent greys (``rgba(128,128,128,…)``) or
 ``inherit`` so the same CSS looks right in both the light and dark theme.
 Media queries (``@media (max-width: …)``) adapt spacing for phones/tablets.
+User preferences (accent, font size, compact mode, animations) are applied by
+a small extra style block built from ``preferences.load()``.
 """
 
 from __future__ import annotations
 
 import streamlit as st
+
+import preferences
 
 _CSS = """
 <style>
@@ -93,8 +97,71 @@ _CSS = """
 }
 .set-chip {
     display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px;
-    background: rgba(47,132,230,0.13); color: inherit; font-size: 0.75rem;
+    background: var(--set-accent-soft, rgba(47,132,230,0.13)); color: inherit; font-size: 0.75rem;
     font-weight: 600; margin-right: 0.35rem;
+}
+
+/* ---------- Header actions (top right, spec §2.1) ---------- */
+/* On wide screens the action row sits on the same line as the page title. */
+/* The action sits in Streamlit's header bar, just left of the ⋮ menu (theme switcher). */
+.st-key-header_actions {
+    /* Same layer as Streamlit's header (999990), below the sidebar/drawer (999991). */
+    position: fixed; top: 0.7rem; right: 3.4rem; z-index: 999990; width: auto !important;
+}
+.st-key-header_actions button { min-height: 2.4rem; }
+
+/* ---------- Mobile navigation (spec §2.2) ---------- */
+/* Desktop and tablets: no bottom bar. */
+.st-key-bottom_nav { display: none !important; }
+
+@media (max-width: 640px) {
+    /* Top bar, left: tapping the logo opens the drawer (the sidebar, which Streamlit
+       shows as a slide-in overlay on phones). The drawer button's tap area is stretched
+       over the logo; its chevron stays visible at the right end as a hint. */
+    [data-testid="stHeaderLogo"] { max-width: 36vw; height: auto; }
+    /* The logo is a link; let taps fall through to the drawer button over it. */
+    [data-testid="stHeaderLogoContainer"] { pointer-events: none; }
+    [data-testid="stExpandSidebarButton"] {
+        position: absolute; left: 0; top: 0; height: 100%; z-index: 2;
+        width: calc(36vw + 3.4rem); justify-content: flex-end; padding-right: 0.2rem;
+        background: transparent !important;
+    }
+    /* Top bar, right: the ⋮ menu (theme switcher) pinned to the corner ... */
+    [data-testid="stMainMenu"] { position: fixed; top: 1.1rem; right: 0.6rem; }
+    /* ... and the Add expense action just left of it. */
+    .st-key-header_actions { top: 0.95rem; right: 3.1rem; }
+    .st-key-header_actions button {
+        min-height: 2.2rem !important; padding: 0.2rem 0.75rem;
+    }
+    /* Short "Add" label on phones; the full "Add expense" text stays readable by
+       screen readers (font-size 0 keeps it in the accessibility tree). */
+    .st-key-header_actions button p { font-size: 0; }
+    .st-key-header_actions button p::after { content: "Add"; font-size: 0.9rem; }
+
+    /* Bottom navigation: fixed, full width, above the Android gesture area. */
+    .st-key-bottom_nav {
+        display: flex !important; position: fixed; left: 0; right: 0; bottom: 0;
+        z-index: 999989; gap: 0 !important;
+        padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom));
+        background: var(--secondary-background-color, #fff);
+        border-top: 1px solid rgba(128,128,128,0.22);
+        box-shadow: 0 -4px 14px rgba(0,0,0,0.06);
+    }
+    .st-key-bottom_nav > div { flex: 1 1 0; min-width: 0; }
+    .st-key-bottom_nav a[data-testid="stPageLink-NavLink"] {
+        flex-direction: column; justify-content: center; gap: 0.1rem;
+        padding: 0.3rem 0.1rem; margin: 0; width: 100%; min-height: 3.2rem;
+        border-radius: 0.6rem; text-align: center; background: transparent;
+    }
+    .st-key-bottom_nav a[data-testid="stPageLink-NavLink"] p {
+        font-size: 0.72rem; line-height: 1.1; white-space: nowrap;
+    }
+    [class*="st-key-bn_on_"] a[data-testid="stPageLink-NavLink"] {
+        color: var(--set-accent, #2f84e6) !important; background: var(--set-accent-soft);
+    }
+    [class*="st-key-bn_on_"] a[data-testid="stPageLink-NavLink"] p { font-weight: 700; }
+    /* Keep page content clear of the bottom bar. */
+    [data-testid="stMainBlockContainer"] { padding-bottom: 6rem !important; }
 }
 
 /* ---------- Section titles ---------- */
@@ -151,5 +218,64 @@ _CSS = """
 """
 
 
+_COMPACT_CSS = """
+/* Only on wide screens: phones and tablets need the top padding to clear the header bar. */
+@media (min-width: 1025px) {
+    [data-testid="stMainBlockContainer"] { padding-top: 1.4rem; padding-bottom: 2rem; }
+}
+[data-testid="stVerticalBlock"] { gap: 0.6rem; }
+.set-header { margin-bottom: 0.7rem; }
+.set-kpi { padding: 0.65rem 0.85rem; }
+.set-kpi .value { font-size: 1.45rem; }
+.set-kpi-grid { gap: 0.6rem; margin-bottom: 0.7rem; }
+.set-txn { padding: 0.45rem 0.2rem; }
+.stButton button, .stDownloadButton button, .stFormSubmitButton button { min-height: 2.4rem; }
+"""
+
+_NO_MOTION_CSS = "* { animation: none !important; transition: none !important; }"
+
+
+def preference_css(prefs: preferences.Preferences) -> str:
+    """CSS for the user's display preferences (pure function, easy to test)."""
+    r, g, b = (int(prefs.accent_hex[i : i + 2], 16) for i in (1, 3, 5))
+    parts = [
+        f":root {{ --set-accent: {prefs.accent_hex}; --set-accent-soft: rgba({r},{g},{b},0.16); }}",
+        f"html {{ font-size: {prefs.font_px}px; }}",
+        f".set-kpi {{ border-top: 3px solid {prefs.accent_hex}; }}",
+    ]
+    if prefs.compact_mode:
+        parts.append(_COMPACT_CSS)
+    if not prefs.animations:
+        parts.append(_NO_MOTION_CSS)
+    return "\n".join(parts)
+
+
+# On phones and narrow windows the sidebar is a slide-in drawer over the page (spec §2.3). Streamlit
+# leaves it open after a page is chosen, so close it once a drawer link is tapped.
+# Fixed script, no user input; runs once per page load (guarded by a flag).
+_DRAWER_SCRIPT = """
+<script>
+(() => {
+  if (window.__setDrawerAutoClose) return;
+  window.__setDrawerAutoClose = true;
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest('[data-testid="stSidebar"] a')) return;
+    // Only when the sidebar lies over the page (a drawer: phones and narrow windows, where
+    // Streamlit overlays it); a docked desktop sidebar stays open.
+    const sidebar = document.querySelector('[data-testid="stSidebar"]');
+    const main = document.querySelector('[data-testid="stMain"]');
+    if (!sidebar || !main) return;
+    if (main.getBoundingClientRect().left >= sidebar.getBoundingClientRect().right - 5) return;
+    setTimeout(() => {
+      document.querySelector('[data-testid="stSidebarCollapseButton"] button')?.click();
+    }, 60);
+  }, true);
+})();
+</script>
+"""
+
+
 def inject_styles() -> None:
     st.html(_CSS)
+    st.html(_DRAWER_SCRIPT, unsafe_allow_javascript=True)
+    st.html(f"<style>{preference_css(preferences.load())}</style>")

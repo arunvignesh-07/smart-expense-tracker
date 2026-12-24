@@ -57,3 +57,8 @@ def test_build_id_changes_with_source(tmp_path: Path, monkeypatch) -> None:
     assert build_id() == first  # deterministic
     monkeypatch.setattr(build_web, "REQUIREMENTS", [*build_web.REQUIREMENTS, "extra"])
     assert build_id() != first
+
+
+def test_theme_menu_is_enabled() -> None:
+    """The theme switcher lives in Streamlit's ⋮ menu; "minimal" would hide it."""
+    assert build_web.streamlit_config()["client.toolbarMode"] == "viewer"

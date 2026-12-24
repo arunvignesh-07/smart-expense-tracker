@@ -34,7 +34,7 @@ REQUIREMENTS = ["pandas", "plotly==7.2.0"]
 DATA_DIR = BROWSER_DATA_DIR  # persisted to the browser's IndexedDB
 STLITE_CDN = f"https://cdn.jsdelivr.net/npm/@stlite/browser@{STLITE_VERSION}/build"
 WEB_SPLASH = (
-    "Starting… The first launch downloads the app (about 30&nbsp;MB) and can take "
+    "The first launch downloads the app (about 30&nbsp;MB) and can take "
     "up to a minute. After that it opens quickly, even offline."
 )
 
@@ -47,7 +47,12 @@ APP_FILES = [
     "report.py",
     "importer.py",
     "sample_data.py",
+    "preferences.py",
+    "storage.py",
+    "storage_alerts.py",
     "assets/logo.svg",
+    "assets/logo-dark.svg",
+    "assets/logo-mark.svg",
     *sorted(str(p.relative_to(ROOT).as_posix()) for p in (ROOT / "ui").rglob("*.py")),
 ]
 STATIC_FILES = [
@@ -83,6 +88,7 @@ def render_index(mount_config: dict, stlite_base: str, register_sw: bool, splash
     """Fill the page template shared by the web and Android builds."""
     html = (WEB / "index.html").read_text(encoding="utf-8")
     replacements = {
+        "__SPLASH__": (WEB / "splash.html").read_text(encoding="utf-8"),  # before its text
         "__STLITE_BASE__": stlite_base,
         "__SPLASH_TEXT__": splash,
         "__REGISTER_SW__": "true" if register_sw else "false",
