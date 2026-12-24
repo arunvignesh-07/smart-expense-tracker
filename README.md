@@ -270,7 +270,7 @@ The Android APK itself needs the Android SDK, so it is built in GitHub Actions
 
 1. Update the version in `pyproject.toml`, `desktop/package.json`,
    `mobile/package.json` and `CHANGELOG.md`.
-2. Commit, then tag and push: `git tag v1.2.0 && git push origin v1.2.0`.
+2. Commit, then tag and push: `git tag v2.0.0 && git push origin v2.0.0`.
 3. The **Release** workflow:
    - runs the tests;
    - builds every app;

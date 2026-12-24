@@ -1,7 +1,7 @@
 {
   "name": "smart-expense-tracker",
   "productName": "Smart Expense Tracker",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Track, analyse and visualise your personal expenses. Works offline; your data stays on your device.",
   "author": "Arunvignesh R S",
   "license": "MIT",

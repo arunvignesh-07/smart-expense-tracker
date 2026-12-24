@@ -16,7 +16,7 @@ APP_DEVELOPER = "Arunvignesh R S"
 
 # Keep in step with pyproject.toml, desktop/package.json and mobile/package.json
 # (tests/test_config.py checks this).
-APP_VERSION = "1.2.0"
+APP_VERSION = "2.0.0"
 
 # True when running inside a web browser (the installable app, via Pyodide).
 IS_BROWSER = sys.platform == "emscripten"
