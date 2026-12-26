@@ -32,7 +32,7 @@ Verify a download with `SHA256SUMS.txt` if you like.
 
 You can't update over 1.2.0: you need to save a backup, uninstall the old app, install {{VERSION}}, and then restore your backup. It takes about five minutes.
 
-Why: version 1.2.0 was signed with a temporary key, and Android only installs an update over an app signed with the same key. If you try to install {{VERSION}} over it, you'll see **"App not installed"**.
+Why: version 1.2.0 was signed with a temporary key, and Android only installs an update over an app signed with the same key. If you try to install {{VERSION}} over it, you'll see **"App not installed"**. From {{VERSION}} on, the Android app is signed with a permanent key, so future updates install over it normally and keep your data.
 
 > [!CAUTION]
 > **Uninstalling the app deletes every expense stored on your phone.** Don't uninstall until you've saved your backup and checked that the file is there.

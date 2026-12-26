@@ -189,8 +189,13 @@ jobs:
               --out "$apk" "$RUNNER_TEMP/aligned.apk"
             rm -f "$RUNNER_TEMP/release.jks"
             "$tools/apksigner" verify --print-certs "$apk" | head -3
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            # A debug-signed release can never be updated in place (that's what happened to
+            # 1.2.0), so a tagged release must be signed with the release key.
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set: refusing to release a debug-signed APK."
+            exit 1
           else
-            echo "::warning::No release signing key configured - publishing a debug-signed APK."
+            echo "::warning::No release signing key configured - building a debug-signed test APK."
             ./gradlew --no-daemon assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           fi

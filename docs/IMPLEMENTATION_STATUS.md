@@ -440,13 +440,20 @@ Audit: [V2_AUDIT.md](V2_AUDIT.md). Last updated: 2026-12-24.
 | Native Android notifications | Deferred; in-app notifications first |
 | User Profile, Logout | Excluded: no authentication |
 | Help, Support, Feedback | Excluded by spec |
-| Android V2 release | Release keystore, CI enforcement, v1.2.0 user migration guide |
+| Android V2 release | Real-device test; then tag `v2.0.0` (key, CI enforcement and migration notice are done) |
 
 ## Prerequisite work (not yet scheduled)
 - [ ] Versioned migrations (`PRAGMA user_version`, `VACUUM INTO` pre-migration backup)
 - [x] Complete backup: `.db` backups include everything (unused custom categories, IDs, timestamps); restore round trip verified
 - [ ] CSV backup still omits unused custom categories (the `.db` backup covers them)
-- [ ] Android release keystore and secrets (owner action), then make CI fail without them
+- [x] Android release keystore and secrets (2026-12-26). Key created on the owner's PC in
+  `%USERPROFILE%\Documents\SmartExpenseTracker-signing` (never in the repo): PKCS12, alias
+  `release`, RSA 4096, valid to 2054-05-13, `CN=Smart Expense Tracker, O=Smart Expense Tracker`,
+  SHA-256 `56:06:B5:40:D1:5F:DC:E5:F7:32:C8:CC:F9:19:2C:37:C0:64:CB:ED:09:2E:57:8F:7C:91:E2:CA:98:DA:AE:7C`.
+  Repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` set. The owner
+  must keep two backups of the key and password: losing them repeats the 1.2.0 problem.
+- [x] `release.yml` fails a `v*` tag build when the key is missing (owner-approved); manual runs
+  can still debug-sign. Pinned by `tests/test_release_signing.py`.
 
 ## Open questions to verify during implementation
 - Android: does stlite persist IDBFS writes to `settings.json` without an explicit sync? **Yes in a browser** (Phases 11–12: kept after reopening the app); still to confirm in the Android WebView after a full restart.
