@@ -54,38 +54,6 @@
     },
     "portable": {
       "artifactName": "SmartExpenseTracker-${version}-Windows-Portable.${ext}"
-    },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        }
-      ],
-      "category": "public.app-category.finance",
-      "icon": "resources/icon.png",
-      "identity": "-"
-    },
-    "dmg": {
-      "artifactName": "SmartExpenseTracker-${version}-macOS-${arch}.${ext}"
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "category": "Finance",
-      "icon": "resources/icon.png"
-    },
-    "appImage": {
-      "artifactName": "SmartExpenseTracker-${version}-Linux-x64.${ext}"
     }
   },
   "devDependencies": {

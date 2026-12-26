@@ -403,7 +403,7 @@ Audit: [V2_AUDIT.md](V2_AUDIT.md). Last updated: 2026-12-24.
 | Item | Status |
 |---|---|
 | Windows / Android supported | ✅ Both built and smoke-tested in CI |
-| iOS, macOS, Linux, web out of scope | ⚠️ macOS/Linux/web builds still exist (CI rule: separate review to remove) |
+| iOS, macOS, Linux, web out of scope | ⚠️ macOS and Linux app builds removed from `release.yml` and `desktop/package.json` (2.0.0); the web app (`pages.yml`) still exists, removal needs a separate review |
 | Collapsible desktop sidebar; top-right Add | ✅ |
 | Mobile logo drawer, top-right Add, 4-item bottom nav | ✅ |
 | Drawer: financial sections and account actions | ⚠️ Only real destinations; Budgets etc. deferred, Profile/Logout excluded |

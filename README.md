@@ -11,8 +11,8 @@
 
 A personal-finance app for recording, managing, analysing and visualising
 your expenses. It is built with **Python**, **Streamlit**, **SQLite**,
-**Pandas** and **Plotly**. Download it for **Windows, macOS, Linux or
-Android**, or use it in the browser on any device (including iPhone). It works
+**Pandas** and **Plotly**. Download it for **Windows or Android**, or
+use it in the browser on any device (including iPhone). It works
 **fully offline**, keeps your data on your device, and has light and dark themes.
 
 ## ⬇️ Download
@@ -25,15 +25,12 @@ internet. Open the release page and pick the file for your device under **Assets
 | Device | File |
 |---|---|
 | **Windows 10/11** | `…-Windows-Setup.exe` (installer) or `…-Windows-Portable.exe` (no install) |
-| **Mac** | `…-macOS-arm64.dmg` (Apple Silicon, M1 or newer) or `…-macOS-x64.dmg` (Intel) |
-| **Linux** | `…-Linux-x64.AppImage` |
 | **Android 8+** | `…-Android.apk` |
 | **iPhone / iPad** | Use the web app below (*Add to Home Screen*). Apple only allows installing apps through the App Store. |
 
 The apps are not signed with a paid certificate, so the first time you open
 one your system asks you to confirm. On **Windows**, click *More info → Run
-anyway*. On **macOS**, go to *System Settings → Privacy & Security → Open
-Anyway*. On **Android**, allow *Install unknown apps*. The release notes
+anyway*. On **Android**, allow *Install unknown apps*. The release notes
 explain each step.
 
 ### 📲 Or use the web app: [open it in your browser →](https://arunvignesh-07.github.io/smart-expense-tracker/)
@@ -72,7 +69,7 @@ After that it starts in a few seconds and **works offline**.
 | **Analytics** | Spending by category and payment method, monthly trends, daily spending, average spend per weekday, highest and lowest expenses, and a side-by-side comparison of any two months |
 | **Reports** | Monthly summary, downloadable HTML report (print it or save it as PDF), category summary CSV, monthly or full transaction CSV export |
 | **Backup & import** | One-tap CSV backup; import a backup or any CSV with Date, Description, Category and Amount columns. Rows are validated and duplicates skipped; missing categories are created. |
-| **Apps for every device** | Downloadable offline apps for Windows (`.exe`), macOS (`.dmg`), Linux (`.AppImage`) and Android (`.apk`), plus an installable web app for iPhone and any browser. |
+| **Apps for every device** | Downloadable offline apps for Windows (`.exe`) and Android (`.apk`), plus an installable web app for iPhone and any browser. |
 | **Validation** | Rejects zero, negative, non-numeric and extreme amounts, future dates, unknown categories and payment methods, and over-long text. All problems are reported at once. |
 | **Themes** | Light and dark themes (⋮ menu → Settings → Choose app theme), or follow your device's setting |
 | **Responsive** | Layout adapts from 4-column desktop to stacked mobile. Navigation collapses into a menu on small screens, and buttons are touch-friendly. |
@@ -143,7 +140,7 @@ FirstProject/
 │       ├── dashboard.py  add_expense.py  transactions.py
 │       └── analytics_view.py  reports.py  settings.py
 ├── web/                   # Installable-app shell: page, manifest, service worker, icons
-├── desktop/               # Windows / macOS / Linux app (Electron + stlite desktop)
+├── desktop/               # Windows app (Electron + stlite desktop)
 ├── mobile/                # Android app (Capacitor), icons, download bridge
 ├── scripts/
 │   ├── build_web.py       # Builds the browser version into site/
@@ -164,7 +161,7 @@ FirstProject/
 
 | | Downloaded apps | Web app | Local server |
 |---|---|---|---|
-| Runs on | Windows, macOS, Linux (Electron) and Android (Capacitor) | Any modern browser | Your computer (`streamlit run app.py`) |
+| Runs on | Windows (Electron) and Android (Capacitor) | Any modern browser | Your computer (`streamlit run app.py`) |
 | How Python runs | Bundled WebAssembly Python (**Pyodide** via **stlite**) | Same, downloaded on first visit | Regular Python |
 | Internet needed | Never | First visit only | No |
 | Data stored in | A SQLite file in the app's private folder | Browser storage (IndexedDB) | `data/expenses.db` |
@@ -258,7 +255,7 @@ same steps work locally (requires Node.js 24+):
 ```bash
 python scripts/stage_desktop.py
 cd desktop && npm ci && npm run dump      # offline Python runtime + packages
-npx electron-builder --win                # or --mac / --linux  -> desktop/dist/
+npx electron-builder --win                # -> desktop/dist/
 cd ../mobile && npm ci && cd ..
 python scripts/build_mobile.py            # Android web bundle -> mobile/www/
 ```

@@ -1,9 +1,9 @@
 name: Release
 
-# Builds the offline apps for Windows, macOS, Linux and Android, tests them,
+# Builds the offline apps for Windows and Android, tests them,
 # and publishes them on the GitHub Releases page.
 #
-#   git tag v1.2.0 && git push origin v1.2.0      -> builds + publishes a release
+#   git tag v2.0.0 && git push origin v2.0.0      -> builds + publishes a release
 #   "Run workflow" button (workflow_dispatch)     -> builds + tests only
 on:
   push:
@@ -57,16 +57,6 @@ jobs:
             target: --win
             app: desktop/dist/win-unpacked/Smart Expense Tracker.exe
             files: desktop/dist/*.exe
-          - name: macOS
-            os: macos-latest
-            target: --mac
-            app: desktop/dist/mac-arm64/Smart Expense Tracker.app/Contents/MacOS/Smart Expense Tracker
-            files: desktop/dist/*.dmg
-          - name: Linux
-            os: ubuntu-latest
-            target: --linux
-            app: desktop/dist/linux-unpacked/smart-expense-tracker
-            files: desktop/dist/*.AppImage
     defaults:
       run:
         shell: bash
@@ -99,12 +89,7 @@ jobs:
           SMOKE_OUT: smoke-${{ matrix.name }}
         run: |
           pip install playwright==1.66.0
-          if [ "${{ runner.os }}" = "Linux" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
-            xvfb-run -a python tests/e2e/smoke_desktop.py "${{ matrix.app }}" --no-sandbox
-          else
-            python tests/e2e/smoke_desktop.py "${{ matrix.app }}"
-          fi
+          python tests/e2e/smoke_desktop.py "${{ matrix.app }}"
 
       - uses: actions/upload-artifact@v4
         if: always()

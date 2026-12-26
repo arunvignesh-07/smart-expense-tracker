@@ -20,7 +20,7 @@ If applicable. Please don't include real financial data.
 
 **Environment**
 - App version (Settings or the file name, e.g. 2.0.0):
-- How you run it: Windows / macOS / Linux / Android app, web app, or local server
+- How you run it: Windows / Android app, web app, or local server
 - OS and device:
 - Browser (web app only):
 - Python version (local server only):

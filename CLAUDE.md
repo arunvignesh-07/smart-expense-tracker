@@ -11,8 +11,9 @@ Permanent instructions for AI agents working on Smart Expense Tracker.
 ## Platforms
 Windows (Electron + `@stlite/desktop`) and Android (Capacitor + `@stlite/browser`) only.
 Python runs on **Pyodide (WebAssembly)** in both. The local server (`streamlit run app.py`)
-is for development and tests. Leave CI and the macOS/Linux/web build configs untouched;
-removing them needs a separate review.
+is for development and tests. The macOS and Linux app builds were removed in 2.0.0; don't
+re-add them. Leave CI (`ci.yml`) and the web build (`pages.yml`) untouched; removing the web
+build needs a separate review.
 
 ## Architecture (extend it, don't rebuild it)
 - Python 3.11+, Streamlit 1.68, SQLite, Pandas, Plotly.

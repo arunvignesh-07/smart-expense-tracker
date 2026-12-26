@@ -41,6 +41,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - About section showing the app version, how the app is running, the developer and the license.
 
 ### Changed
+- Downloadable apps are now provided for Windows and Android only. The macOS and Linux apps are
+  discontinued: 1.2.0 keeps working on those computers, and you can move to the web app by
+  downloading a CSV backup in 1.2.0 and importing it there.
 - New sidebar layout: Dashboard, Transactions, Analytics and Reports, then Financial management
   (Categories) and Preferences (Settings). **Add expense** is now a button at the top right of every page.
 - Phone layout: a top bar (logo, **+ Add**, ⋮ menu), a bottom navigation bar (Dashboard,
