@@ -6,7 +6,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-24
+## [2.0.0] - 2026-12-26
 
 ### Upgrading on Android
 - **Android users of 1.2.0 can't update in place.** 1.2.0 was signed with a temporary key, so
